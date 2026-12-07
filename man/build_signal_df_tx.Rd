@@ -6,42 +6,60 @@
 \usage{
 build_signal_df_tx(
   mapped,
-  tx_info,
+  annot,
   readlengths,
   features = c("start", "stop"),
   upstream = 25,
   downstream = 25,
-  threshold = 0.95,
+  min_nonzero = 3,
+  threshold = NULL,
   common_set = FALSE,
-  samples = NULL
+  samples = NULL,
+  verbose = TRUE
 )
 }
 \arguments{
 \item{mapped}{Named list of tables from map_to_transcripts() (names = sample_name)}
 
-\item{tx_info}{The tx_info element of prepare_annotation()}
+\item{annot}{The list from prepare_annotation() (uses its element tx_info)}
 
 \item{readlengths}{Read lengths to use, e.g. 27:30}
 
 \item{features}{"start", "stop" or both}
 
-\item{upstream}{Nucleotides before the codon (towards the 5' end of the transcript)}
+\item{upstream}{Nucleotides before the codon (towards the 5' end of the transcript). One
+number for all features, or a named vector with one value per feature,
+e.g. c(start = 25, stop = 100)}
 
-\item{downstream}{Nucleotides after the codon (towards the 3' end of the transcript)}
+\item{downstream}{Nucleotides after the codon (towards the 3' end of the transcript).
+Same as \code{upstream}, e.g. c(start = 100, stop = 25)}
 
-\item{threshold}{Passed to normalize_mat(): maximum share of zero positions per site, threshold of 0.95 means at least 3 positions not 0}
+\item{min_nonzero}{A site (one transcript's window) is kept if it has reads at
+at least this many positions. The meaning does not depend on the window length.}
+
+\item{threshold}{Old way to filter: maximum share of zero positions per site. If it
+is not NULL it replaces \code{min_nonzero}. Its meaning changes with the window length
+(0.95 means 3 of 53 positions, but 7 of 128).}
 
 \item{common_set}{If TRUE, use only transcripts that are valid for all requested features,
 so start and stop profiles come from the same genes}
 
 \item{samples}{Optional data frame with sample_name plus experiment columns to add}
+
+\item{verbose}{If TRUE (default), prints for every feature how many transcripts have a
+complete window (and why the others do not), a progress bar over the samples, and a
+table of the sites kept per sample and read length}
 }
 \value{
-A data.frame: sample_name, feature, readlength, position, signal (+ experiment columns)
+A data.frame: sample_name, feature, readlength, position, signal (mean of the
+normalized sites), n_sites (number of sites the profile is based on), raw_count
+(sum of the raw 5' end counts of these sites at the position), plus experiment columns
 }
 \description{
 For every sample and read length: cuts a window around the start and/or stop codon of
-each selected transcript out of the mapped 5' ends, filters and normalizes the sites
-(normalize_mat()), and averages them into one profile. Position 0 is the first
-nucleotide of the codon; negative positions are towards the 5' end of the transcript.
+each selected transcript out of the mapped 5' ends, removes sites with too few
+non-zero positions, normalizes the remaining sites (normalize_mat()), and averages
+them into one profile. Position 0 is the first nucleotide of the codon; negative
+positions are towards the 5' end of the transcript. The start and the stop codon can
+have windows of different sizes.
 }

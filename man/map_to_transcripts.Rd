@@ -4,17 +4,17 @@
 \alias{map_to_transcripts}
 \title{Map 5' end count tables to transcript coordinates}
 \usage{
-map_to_transcripts(counts, exons_tx)
+map_to_transcripts(counts, annot)
 }
 \arguments{
 \item{counts}{One count table (from bam_to_5prime_counts()) or a named list of them
 (from extract_5prime() or read_5prime_tables())}
 
-\item{exons_tx}{The exons_tx element of prepare_annotation()}
+\item{annot}{The list from prepare_annotation() (uses its element exon_tx)}
 }
 \value{
 Same structure as \code{counts}: each table has the columns
-transcript_id, tx_pos, readlength, count
+transcript_id, tx_pos, readlength, count (number of reads whose 5' end is there)
 }
 \description{
 Converts the genomic 5' end positions from extract_5prime() into positions along the

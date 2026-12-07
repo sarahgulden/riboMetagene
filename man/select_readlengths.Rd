@@ -2,7 +2,7 @@
 % Please edit documentation in R/select_readlengths.R
 \name{select_readlengths}
 \alias{select_readlengths}
-\title{Select read lengths with a consistent offset and clear periodicity}
+\title{Suggest read lengths with consistent offsets and clear periodicity}
 \usage{
 select_readlengths(offsets, score, min_agree = 0.9, min_frame0 = 0.8)
 }
@@ -11,15 +11,19 @@ select_readlengths(offsets, score, min_agree = 0.9, min_frame0 = 0.8)
 
 \item{score}{Data frame from periodicity_score()}
 
-\item{min_agree}{Minimum share of samples at the consensus offset (default 0.9)}
+\item{min_agree}{Minimum share of samples at their offset (default 0.9)}
 
 \item{min_frame0}{Minimum share of samples with frame 0 dominant (default 0.8)}
 }
 \value{
-The selected read lengths (the table of both criteria is printed)
+The suggested read lengths (the table of both criteria is printed)
 }
 \description{
-A read length is kept if (1) at least \code{min_agree} of the samples have their start-codon
-peak at the consensus offset, and (2) in at least \code{min_frame0} of the samples frame 0 is
-the dominant frame of the P-sites in the CDS.
+A read length is suggested if (1) at least \code{min_agree} of the samples have their start-codon
+peak at the offset that is applied to them, and (2) in at least \code{min_frame0} of the samples
+frame 0 is the dominant frame of the P-sites in the CDS. Both are shares over all samples.
+With offsets per sample, (1) is always 1 and only (2) decides.
+}
+\details{
+This is only a suggestion. Nothing is applied: you choose the read lengths yourself.
 }

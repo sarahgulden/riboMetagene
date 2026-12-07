@@ -4,20 +4,23 @@
 \alias{normalize_mat}
 \title{Filter and normalize a signal matrix}
 \usage{
-normalize_mat(mat, threshold = 0.8, label = NULL)
+normalize_mat(mat, threshold = 0.8, label = NULL, verbose = TRUE)
 }
 \arguments{
-\item{mat}{A signal matrix (rows = sites, columns = position in window)}
+\item{mat}{A signal matrix (rows = sites, columns = positions in the window)}
 
-\item{threshold}{Maximum allowed proportion of zero values per row (default 0.8)}
+\item{threshold}{A site is kept if its share of zero positions is below this value}
 
-\item{label}{Optional text describing this matrix (e.g. sample/readlength/feature),
-printed alongside the filtering summary}
+\item{label}{Optional text describing this matrix (e.g. sample | feature | read length),
+printed with the filtering summary}
+
+\item{verbose}{If FALSE, nothing is printed (build_signal_df_tx() prints its own summary)}
 }
 \value{
 A normalized matrix, or NULL if no rows survive filtering
 }
 \description{
-Removes rows (codon sites) with too many zero-signal positions,
-then applies min-max normalization to each remaining row.
+Removes rows (sites) with too many zero positions, then applies min-max
+normalization to each remaining row: the lowest value of the site becomes 0,
+the highest 1. Every site therefore counts equally, whatever its read number.
 }

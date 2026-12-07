@@ -7,15 +7,17 @@
 metagene_pipeline(
   counts,
   annot,
+  readlengths,
   samples = NULL,
-  readlengths = 26:32,
-  select = TRUE,
+  offset_by = NULL,
+  select = FALSE,
   min_agree = 0.9,
   min_frame0 = 0.8,
   features = c("start", "stop"),
   upstream = 25,
   downstream = 25,
-  threshold = 0.95,
+  min_nonzero = 3,
+  threshold = NULL,
   common_set = FALSE,
   skip_codons = 5,
   trim_edges = TRUE,
@@ -24,49 +26,61 @@ metagene_pipeline(
 }
 \arguments{
 \item{counts}{Named list of 5' end tables (from extract_5prime() or read_5prime_tables()),
-or tables that were already mapped with map_to_transcripts(). Already mapped tables skip
-the slowest step, which helps when you rerun with other settings.}
+or tables that were already mapped with map_to_transcripts() (this skips the slowest step)}
 
 \item{annot}{Output of prepare_annotation() (a list with exons_tx and tx_info)}
 
-\item{samples}{Optional data frame with sample_name plus your experiment columns
-(tissue, timepoint, ...). They are added to the results.}
+\item{readlengths}{The read lengths to use, e.g. 27:29. A first run with more candidates
+(e.g. 26:32) shows which ones pass the checks.}
 
-\item{readlengths}{Read lengths to consider, e.g. 26:32 (the QC step helps to choose)}
+\item{samples}{Optional data frame with sample_name plus your experiment columns. They are
+added to the results. Needed if offset_by names such a column.}
 
-\item{select}{If TRUE, keep only read lengths that pass select_readlengths(); if FALSE,
-keep all of \code{readlengths}}
+\item{offset_by}{Which samples share their offsets: NULL (default) = all samples, one offset
+per read length; "sample_name" = every sample its own offsets; another column of \code{samples}
+(e.g. "library_prep") = one set of offsets per group}
+
+\item{select}{If TRUE, use only the suggested read lengths instead of all of \code{readlengths}}
 
 \item{min_agree, min_frame0}{Passed to select_readlengths()}
 
-\item{features}{"start", "stop" or both. "start" is always needed, because the offsets
-are determined from the start codon.}
+\item{features}{"start", "stop" or both. "start" is always needed for the offsets.}
 
-\item{upstream, downstream}{Nucleotides before and after the codon in the profiles}
+\item{upstream, downstream}{Nucleotides before and after the codon in the profiles. One number
+for both codons, or a named vector, e.g. upstream = c(start = 25, stop = 100)}
 
-\item{threshold}{Passed to build_signal_df_tx(): maximum share of zero positions per site}
+\item{min_nonzero}{A site is kept if its window has reads at at least this many positions
+(default 3), whatever the window length}
+
+\item{threshold}{Old way to filter, passed to build_signal_df_tx(): maximum share of zero
+positions per site. If it is set, it replaces \code{min_nonzero}}
 
 \item{common_set}{Passed to build_signal_df_tx()}
 
 \item{skip_codons}{Passed to psite_frames(): codons skipped at both ends of the CDS}
 
-\item{trim_edges}{If TRUE, keep only corrected positions that all selected read lengths cover}
+\item{trim_edges}{If TRUE, keep only corrected positions that every sample and read length
+covers (separately for the start and the stop window)}
 
 \item{keep_mapped}{If TRUE, the mapped tables are returned too (they are large)}
 }
 \value{
 A list with
-\item{corrected}{profiles of the selected read lengths with position_corrected}
-\item{offsets}{P-site offset per read length (with the votes in attr "peaks")}
+\item{corrected}{profiles of the used read lengths with position_corrected}
+\item{offsets}{offsets of all read lengths (with the votes in attr "peaks")}
 \item{periodicity}{periodicity score per sample and read length}
 \item{frames}{P-sites per frame, sample and read length}
-\item{signal}{profiles of all considered read lengths, before correction}
+\item{signal}{profiles of all read lengths, before the correction}
 \item{readlengths}{the read lengths that were used}
+\item{suggested}{the read lengths that passed the checks}
 \item{mapped}{only if keep_mapped = TRUE}
 }
 \description{
-From 5' end tables to P-site-corrected profiles around start and stop codons:
-maps the 5' ends to transcripts, builds the profiles, finds the P-site offset of every read
-length, checks the periodicity in the CDS, selects the read lengths with consistent offsets
-and clear periodicity, and applies the correction.
+From 5' end tables to P-site-corrected profiles around start and stop codons: maps the 5'
+ends to transcripts, builds the profiles, finds the P-site offset of every read length,
+checks the periodicity in the CDS, and applies the correction.
+}
+\details{
+The read length checks are printed as a suggestion. By default, the read lengths you give are
+used as they are; with select = TRUE only the suggested ones are used.
 }

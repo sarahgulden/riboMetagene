@@ -4,23 +4,15 @@
 \alias{suggest_readlengths}
 \title{Suggest read lengths for the analysis}
 \usage{
-suggest_readlengths(
-  qc,
-  method = c("cumulative", "top_n"),
-  cutoff = 0.9,
-  n = 5,
-  contiguous = TRUE
-)
+suggest_readlengths(qc, cutoff = NULL, n = NULL, contiguous = TRUE)
 }
 \arguments{
 \item{qc}{Data frame from readlength_distribution()}
 
-\item{method}{"cumulative" = the most abundant lengths until they make up \code{cutoff} of the reads;
-"top_n" = the \code{n} most abundant lengths}
+\item{cutoff}{Share of the reads to cover, between 0 and 1 (e.g. 0.9). The most common
+read lengths are taken until together they reach this share.}
 
-\item{cutoff}{Fraction of reads to cover for method "cumulative" (default 0.9)}
-
-\item{n}{Number of lengths for method "top_n" (default 5)}
+\item{n}{Number of read lengths (e.g. 5). The \code{n} most common read lengths are taken.}
 
 \item{contiguous}{If TRUE, fill gaps so the result is one continuous range (e.g. 27:31)}
 }
@@ -28,5 +20,15 @@ suggest_readlengths(
 Integer vector of suggested read lengths
 }
 \description{
-Suggest read lengths for the analysis
+Looks at how common each read length is (average over the samples, every sample counts
+equally) and suggests the most common ones. Give either \code{cutoff} or \code{n}; the function
+picks the method from the argument you use. Without both, \code{cutoff = 0.9} is used.
+The suggestion says nothing about the quality of the reads.
+}
+\examples{
+\dontrun{
+suggest_readlengths(qc)               # cutoff = 0.9, the default
+suggest_readlengths(qc, cutoff = 0.95)
+suggest_readlengths(qc, n = 5)
+}
 }

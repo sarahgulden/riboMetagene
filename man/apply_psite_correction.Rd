@@ -2,19 +2,31 @@
 % Please edit documentation in R/apply_psite_correction.R
 \name{apply_psite_correction}
 \alias{apply_psite_correction}
-\title{Apply P-site correction to a signal dataframe}
+\title{Apply the P-site correction to a signal data frame}
 \usage{
-apply_psite_correction(signal_df, offsets)
+apply_psite_correction(signal_df, offsets, trim_edges = TRUE)
 }
 \arguments{
-\item{signal_df}{Long dataframe from build_signal_df() (needs readlength, position)}
+\item{signal_df}{Data frame from build_signal_df_tx()}
 
-\item{offsets}{Dataframe from find_psite_offsets() (readlength, peak_position)}
+\item{offsets}{Data frame from find_psite_offsets()}
+
+\item{trim_edges}{If TRUE (default), keep only positions that every sample and read length
+covers}
 }
 \value{
-signal_df with an added position_corrected column
+signal_df with the added columns peak_position and position_corrected
+(position - peak_position)
 }
 \description{
-Shifts each readlength's positions so that its P-site offset
-(from find_psite_offsets()) becomes the new position 0.
+Shifts the positions so that the P-site offset becomes position 0. If the offsets are per
+group or per sample (offset_by in find_psite_offsets()), every row is matched with the
+offset of its own group.
+}
+\details{
+Every sample and read length is shifted by its own amount, so at the edges of a window
+some have no data. With trim_edges = TRUE only the corrected positions that all samples
+and read lengths cover are kept. This is done separately for every feature (start, stop),
+so the two windows can have different sizes. Rows without a corrected position (read
+lengths without an offset) are removed then.
 }

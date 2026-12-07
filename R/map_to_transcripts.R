@@ -9,14 +9,16 @@
 #'
 #' @param counts One count table (from bam_to_5prime_counts()) or a named list of them
 #'   (from extract_5prime() or read_5prime_tables())
-#' @param exons_tx The exons_tx element of prepare_annotation()
+#' @param annot The list from prepare_annotation() (uses its element exon_tx)
 #' @return Same structure as `counts`: each table has the columns
-#'   transcript_id, tx_pos, readlength, count
+#'   transcript_id, tx_pos, readlength, count (number of reads whose 5' end is there)
 #' @export
-map_to_transcripts <- function(counts, exons_tx) {
+map_to_transcripts <- function(counts, annot) {
 
+
+  check_annot(annot, "exons_tx")
   # 1. one GRanges with all exons (named by transcript ID, in 5'->3' order within a transcript)
-  ex <- unlist(exons_tx)
+  ex <- unlist(annot$exons_tx)
 
   # 2. for every exon: nucleotides of its transcript that come before it
   #    (cumulative exon width within the transcript, minus the exon's own width)
@@ -78,7 +80,20 @@ map_one_sample <- function(tab, ex, tx_offset) {
     stringsAsFactors = FALSE
   )
 
-  cat("Mapped", sum(out$count), "of", total, "reads (",
-      round(100 * sum(out$count) / total, 1), "%) to the selected transcripts\n")
+  # Report where the reads went. A 5' end that lies in exons of two selected transcripts
+  # (overlapping genes on the same strand) gives two rows, so count every 5' end only once
+  # in the "Mapped" number.
+  n_mapped <- sum(tab$count[unique(q)])
+  n_multi  <- sum(tab$count[unique(q[duplicated(q)])])
+  n_outside <- sum(tab$count) - n_mapped
+
+  cat("Mapped", n_mapped, "of", total, "reads (",
+      round(100 * n_mapped / total, 1), "%) to the selected transcripts\n")
+  cat("  ", n_outside, "reads on known sequences lie outside the exons of the selected",
+      "transcripts (introns, intergenic, other isoforms or genes, other strand)\n")
+  if (n_multi > 0) {
+    cat("  ", n_multi, "reads lie in exons of more than one selected transcript",
+        "and are counted for each of them\n")
+  }
   out
 }

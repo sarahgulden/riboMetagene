@@ -4,12 +4,19 @@
 \alias{psite_frames}
 \title{Frame of every P-site in the CDS}
 \usage{
-psite_frames(mapped, tx_info, offsets, skip_codons = 5, samples = NULL)
+psite_frames(
+  mapped,
+  annot,
+  offsets,
+  skip_codons = 5,
+  samples = NULL,
+  verbose = TRUE
+)
 }
 \arguments{
 \item{mapped}{Named list of tables from map_to_transcripts()}
 
-\item{tx_info}{The tx_info element of prepare_annotation()}
+\item{annot}{The list from prepare_annotation() (uses its element tx_info)}
 
 \item{offsets}{Data frame from find_psite_offsets() (readlength, peak_position).
 Read lengths without an offset are left out.}
@@ -17,6 +24,8 @@ Read lengths without an offset are left out.}
 \item{skip_codons}{Codons to leave out at the start of the CDS, and before the stop codon (default 5)}
 
 \item{samples}{Optional data frame with sample_name plus experiment columns to add}
+
+\item{verbose}{Show a progress bar over the samples. Default TRUE}
 }
 \value{
 A data.frame: sample_name, readlength, frame, n (P-sites), fraction (within the read length)

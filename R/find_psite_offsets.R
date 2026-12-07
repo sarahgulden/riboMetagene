@@ -1,51 +1,107 @@
-#' Find the P-site offset (peak position) per readlength
+#' Find the P-site offset of every read length
 #'
-#' Uses start-codon signal only, since that's the biologically meaningful
-#' P-site reference. Finds the most common peak position (mode) across
-#' all groups (e.g. samples/tissues/timepoints) for each readlength.
+#' Uses the start-codon profiles only. Every sample finds its own peak (the highest position
+#' before the start codon) for every read length; these peaks are the votes. The offset of a
+#' read length is the most common peak (the mode) among the samples that share their offsets.
+#' If two positions have the same number of votes, the more negative one is taken.
 #'
-#' @param signal_df Long dataframe from build_signal_df() (needs feature,
-#'   readlength, position, signal, and any grouping columns like sample_name)
-#' @param group_cols Character vector of columns identifying a "group"
-#'   (e.g. c("sample_name") or c("tissue", "timepoint")) - the peak is
-#'   found once per group per readlength, then the most common value is kept
-#' @return A dataframe: readlength, peak_position
+#' @param signal_df Data frame from build_signal_df_tx() (needs feature, readlength, position,
+#'   signal, sample_name and the columns named in offset_by)
+#' @param offset_by Which samples share their offsets. NULL (default): all samples share one
+#'   offset per read length. "sample_name": every sample gets its own offsets. Any other
+#'   column of your sample table (for example "library_prep" or "batch"): one set of offsets
+#'   per group. Several columns are possible.
+#' @return A data.frame with readlength, peak_position and the offset_by columns (if any).
+#'   The peak of every sample and read length is stored in attr(, "peaks")
 #' @export
-find_psite_offsets <- function(signal_df, group_cols = "sample_name") {
+find_psite_offsets <- function(signal_df, offset_by = NULL) {
+
+  # the columns we group by must exist
+  absent <- setdiff(c("sample_name", offset_by), colnames(signal_df))
+  if (length(absent) > 0) {
+    stop("Column(s) not found in signal_df: ", paste(absent, collapse = ", "),
+         ". Did you pass `samples` with these columns?", call. = FALSE)
+  }
 
   start_df <- signal_df[signal_df$feature == "start" & signal_df$position < 0, ]
 
-  # find the peak (max signal) per group per readlength
-  split_cols <- c(group_cols, "readlength")
-  peak_list <- split(start_df, start_df[split_cols])
-
+  # 1. every sample finds its highest peak per read length: its vote
+  peak_list <- split(start_df, start_df[c("sample_name", "readlength")])
   peaks <- do.call(rbind, lapply(peak_list, function(d) {
     if (nrow(d) == 0) return(NULL)
     d[which.max(d$signal), ]
   }))
+  rownames(peaks) <- NULL
 
-  # show how the groups voted: rows = read length, columns = peak position, values = number of groups
+  # 2. show how the samples voted: rows = read length, columns = peak position
   cat("Votes per read length (columns = peak position, values = number of samples):\n")
   print(table(peaks$readlength, peaks$position))
 
-  # count how often each position wins, per readlength
-  peak_counts <- as.data.frame(table(peaks$readlength, peaks$position))
-  names(peak_counts) <- c("readlength", "position", "n")
-  peak_counts <- peak_counts[peak_counts$n > 0, ]
+  # 3. which samples share one set of offsets? (all, a group, or each sample alone)
+  grp <- if (is.null(offset_by)) {
+    rep("all", nrow(peaks))
+  } else {
+    do.call(paste, c(peaks[offset_by], sep = " | "))
+  }
 
-  # keep the most common (mode) position per readlength
-  offsets <- do.call(rbind, lapply(split(peak_counts, peak_counts$readlength), function(d) {
-    d[which.max(d$n), ]
-  }))
+  # 4. offset of each group and read length = the most common peak position among its votes
+  votes <- as.data.frame(table(grp = grp, readlength = peaks$readlength,
+                               position = peaks$position), stringsAsFactors = FALSE)
+  votes <- votes[votes$Freq > 0, ]
+  votes <- votes[order(votes$grp, as.numeric(votes$readlength), -votes$Freq,
+                       as.numeric(votes$position)), ]
+  best  <- votes[!duplicated(paste(votes$grp, votes$readlength)), ]
 
-  out <- data.frame(
-    readlength    = as.numeric(as.character(offsets$readlength)),
-    peak_position = as.numeric(as.character(offsets$position)),
-    stringsAsFactors = FALSE
-  )
+  out <- data.frame(grp           = best$grp,
+                    readlength    = as.numeric(best$readlength),
+                    peak_position = as.numeric(best$position),
+                    stringsAsFactors = FALSE)
 
-  # keep the peak of every group, so select_readlengths() can check how well the groups agree
-  attr(out, "peaks") <- peaks
+  if (is.null(offset_by)) {
+    out$grp <- NULL
+    out <- out[order(out$readlength), ]
+  } else {
+    # bring the group columns back (tissue, library_prep, ...)
+    lookup <- unique(data.frame(grp = grp, peaks[, offset_by, drop = FALSE],
+                                stringsAsFactors = FALSE))
+    out <- merge(out, lookup, by = "grp")
+    out$grp <- NULL
+    out <- out[do.call(order, c(out[offset_by], list(out$readlength))),
+               c("readlength", offset_by, "peak_position")]
+
+    cat("Offsets per read length (columns = offset, values = number of groups with it):\n")
+    print(table(out$readlength, out$peak_position))
+  }
+  rownames(out) <- NULL
+
+  attr(out, "peaks")     <- peaks
+  attr(out, "offset_by") <- offset_by
   out
+}
 
+# (offsets_for_sample() follows here, unchanged)
+
+# internal: the offsets that apply to one sample (columns readlength, peak_position)
+offsets_for_sample <- function(offsets, sample_name, samples = NULL) {
+
+  group_cols <- setdiff(colnames(offsets), c("readlength", "peak_position"))
+  if (length(group_cols) == 0) return(offsets[, c("readlength", "peak_position")])
+
+  # the group values of this sample
+  info <- if (is.null(samples)) {
+    data.frame(sample_name = sample_name, stringsAsFactors = FALSE)
+  } else {
+    samples[samples$sample_name == sample_name, , drop = FALSE]
+  }
+  if (nrow(info) == 0) stop("Sample not found in `samples`: ", sample_name, call. = FALSE)
+
+  absent <- setdiff(group_cols, colnames(info))
+  if (length(absent) > 0) {
+    stop("The offsets are per group (", paste(group_cols, collapse = ", "),
+         "), so `samples` with these column(s) is needed", call. = FALSE)
+  }
+
+  rows <- rep(TRUE, nrow(offsets))
+  for (g in group_cols) rows <- rows & as.character(offsets[[g]]) == as.character(info[[g]][1])
+  offsets[rows, c("readlength", "peak_position")]
 }

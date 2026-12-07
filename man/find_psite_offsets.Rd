@@ -2,23 +2,26 @@
 % Please edit documentation in R/find_psite_offsets.R
 \name{find_psite_offsets}
 \alias{find_psite_offsets}
-\title{Find the P-site offset (peak position) per readlength}
+\title{Find the P-site offset of every read length}
 \usage{
-find_psite_offsets(signal_df, group_cols = "sample_name")
+find_psite_offsets(signal_df, offset_by = NULL)
 }
 \arguments{
-\item{signal_df}{Long dataframe from build_signal_df() (needs feature,
-readlength, position, signal, and any grouping columns like sample_name)}
+\item{signal_df}{Data frame from build_signal_df_tx() (needs feature, readlength, position,
+signal, sample_name and the columns named in offset_by)}
 
-\item{group_cols}{Character vector of columns identifying a "group"
-(e.g. c("sample_name") or c("tissue", "timepoint")) - the peak is
-found once per group per readlength, then the most common value is kept}
+\item{offset_by}{Which samples share their offsets. NULL (default): all samples share one
+offset per read length. "sample_name": every sample gets its own offsets. Any other
+column of your sample table (for example "library_prep" or "batch"): one set of offsets
+per group. Several columns are possible.}
 }
 \value{
-A dataframe: readlength, peak_position
+A data.frame with readlength, peak_position and the offset_by columns (if any).
+The peak of every sample and read length is stored in attr(, "peaks")
 }
 \description{
-Uses start-codon signal only, since that's the biologically meaningful
-P-site reference. Finds the most common peak position (mode) across
-all groups (e.g. samples/tissues/timepoints) for each readlength.
+Uses the start-codon profiles only. Every sample finds its own peak (the highest position
+before the start codon) for every read length; these peaks are the votes. The offset of a
+read length is the most common peak (the mode) among the samples that share their offsets.
+If two positions have the same number of votes, the more negative one is taken.
 }

@@ -19,8 +19,9 @@ What it does:
   choose
 - works in transcript coordinates, so introns never break a window
   around a codon
-- finds the P-site offset for every read length, checks the periodicity
-  in the CDS, and keeps the read lengths that pass both checks
+- finds the P-site offset for every read length (shared, per group or
+  per sample, your choice), checks the periodicity in the CDS, and tells
+  you which read lengths pass both checks
 - returns corrected profiles, one row per sample, read length, codon
   type and position, ready for your own plots
 
@@ -56,11 +57,9 @@ installing, because an already loaded version is not replaced.
 | Annotation | A GFF3 or GTF of the same genome, imported with `rtracklayer::import()`. It needs a `type` column with exon, start_codon and stop_codon rows, and the columns `gene_id` and `transcript_id`. A `tag` column is optional. Chromosome names must match the BAMs |
 | Experiment information | Optional: columns such as tissue, timepoint or replicate in your sample table (see below) |
 
-You do not need chromosome sizes, bedgraph files or transcriptome BAMs.
-
 ## Workflow at a glance
 
-    BAM files (cluster)
+    BAM files (computational heavy/ large)
        list_bam_samples()  ->  samples
        extract_5prime()    ->  counts: one small 5' end table per sample
                                   |-- readlength_distribution() -> qc -> plots, suggest_readlengths()
@@ -72,21 +71,20 @@ You do not need chromosome sizes, bedgraph files or transcriptome BAMs.
             2 profiles around start / stop codons
             3 P-site offset per read length (the samples vote)
             4 periodicity in the CDS
-            5 select read lengths, apply the correction
+            5 suggest read lengths, apply the correction
 
-Stage 1 runs on the cluster, where the BAM files are. Everything after
-it runs on small files and can run on a laptop.
+The extraction of the 5’ ends is the only computational heavy lifting.
 
 ## Quick start
 
 ``` r
 library(riboMetagene)
 
-## Stage 1, on the cluster: BAM files -> 5' end tables
+## BAM files -> 5' end tables
 samples <- list_bam_samples("path/to/bams")
 counts  <- extract_5prime(samples, out_dir = "5prime_tables")   # saves one .rds per sample
 
-## Copy the folder "5prime_tables" to your laptop, then:
+##  the folder "5prime_tables" can be copied and read by:
 counts  <- read_5prime_tables("5prime_tables")
 
 ## Your experiment information (see the next section)
@@ -104,8 +102,18 @@ annot <- prepare_annotation(annotation,
                             prefer = transcripts_with_tag(annotation, "Ensembl_canonical"))
 
 ## The pipeline
-res <- metagene_pipeline(counts, annot, samples = samples, readlengths = 26:32)
+## First run with candidate read lengths. The printed table and res$suggested
+## show which ones pass the checks
+res <- metagene_pipeline(counts, annot, readlengths = 26:32, samples = samples)
+res$suggested
+
+## Final run with your choice
+res <- metagene_pipeline(counts, annot, readlengths = 27:29, samples = samples)
 ```
+
+`readlengths` has no default, because the right choice depends on your
+data. Look at the read length QC and the suggestion of the first run
+first.
 
 ## Adding your experiment information
 
@@ -127,9 +135,9 @@ samples <- merge(samples, read.csv("sample_sheet.csv"), by = "sample_name")
   `sample_name`, `readlength`, `feature`, `position`, `signal`, `n`,
   `pct`, `frame`, `fraction`, `score`, `peak_position`,
   `position_corrected`.
-- A short `label` column makes the heatmap rows readable. A factor
-  column with the levels in the order you want gives that order in the
-  plots.
+- A short `label` column makes the heatmap (from plotting the
+  readlengths distribution) rows readable. A factor column with the
+  levels in the order you want gives that order in the plots.
 
 ## Output directory of the extraction
 
@@ -168,9 +176,10 @@ annotation file instead, which takes about a minute.
 ## Settings of the pipeline
 
 ``` r
-metagene_pipeline(counts, annot, samples = NULL,
-  readlengths = 26:32,                               # read lengths to consider
-  select = TRUE, min_agree = 0.9, min_frame0 = 0.8,  # automatic selection, see below
+metagene_pipeline(counts, annot, readlengths,        # readlengths is required, e.g. 27:29
+  samples = NULL,                                    # sample table with your columns
+  offset_by = NULL,                                  # who shares an offset, see below
+  select = FALSE, min_agree = 0.9, min_frame0 = 0.8, # read length suggestion, see below
   features = c("start", "stop"),                     # "start" is always needed for the offsets
   upstream = 25, downstream = 25,                    # nt before and after the codon
   threshold = 0.95,                                  # maximum share of zero positions per site
@@ -184,14 +193,46 @@ metagene_pipeline(counts, annot, samples = NULL,
   of positions without reads is below this value. At 0.95 a site needs
   reads at 3 of 53 positions. Kept sites are normalized to 0-1 and
   averaged per position.
-- **`select`:** with `TRUE`, a read length is kept only if at least
-  `min_agree` of the samples have their start-codon peak at the
-  consensus offset and frame 0 is the dominant CDS frame in at least
-  `min_frame0` of the samples. With `FALSE`, all of `readlengths` are
-  used. The table with the reasons is always printed.
+- **`readlengths`:** required. Run once with candidates (for example
+  `26:32`), look at the printed table, then run again with your choice.
+- **`select`:** the table is always printed and the passing read lengths
+  are stored in `res$suggested`. A read length passes if at least
+  `min_agree` of the samples have their start-codon peak at the offset
+  that applies to them and frame 0 is the dominant CDS frame in at least
+  `min_frame0` of the samples. With `select = FALSE` (default) all of
+  `readlengths` are used anyway, and you decide afterwards, for example
+  with `res$corrected[res$corrected$readlength %in% res$suggested, ]`.
+  With `select = TRUE` only the suggested read lengths are used.
+  Borderline values can flip with a different transcript set, so read
+  the numbers and check the frames by group before you drop a read
+  length.
+- **`offset_by`:** who shares an offset (next section).
 - **`counts`:** you can pass tables that were already mapped with
   `map_to_transcripts()` (or `res$mapped`). The slowest step is then
   skipped, which helps when you try other settings.
+
+## Offsets: shared, per group or per sample
+
+By default all samples share one offset per read length (the most common
+vote). `offset_by` changes this:
+
+| `offset_by` | Who shares an offset | When to use it |
+|----|----|----|
+| `NULL` (default) | All samples | The samples agree, as in most data sets |
+| `"sample_name"` | Every sample has its own offsets | Samples really differ and have many reads. One sample’s peak is noisy |
+| a column of `samples`, e.g. `"library_prep"` | One set of offsets per group, votes within the group | Different library preparations or batches |
+| `c("tissue", "library_prep")` | One set per combination | Several factors matter |
+
+``` r
+metagene_pipeline(counts, annot, readlengths = 27:29, samples = samples, offset_by = "library_prep")
+```
+
+Look at the vote table first (`attr(res$offsets, "peaks")`). If most
+samples agree, keep `NULL`. If the dissenting samples form one batch,
+use that column. With only a few samples per group, `min_agree = 0.9`
+effectively means all of them have to agree. In our mouse data, shared,
+per-sample and per-timepoint offsets gave the same frame 0 share, so the
+shared offset was used.
 
 ## What you get back
 
@@ -199,9 +240,10 @@ metagene_pipeline(counts, annot, samples = NULL,
 
 | Element | Content |
 |----|----|
-| `corrected` | The main result: profiles of the selected read lengths with `position_corrected`, one row per sample, read length, codon type and position, plus your experiment columns |
+| `corrected` | The main result: profiles of the used read lengths with `position_corrected`, one row per sample, read length, codon type and position, plus your experiment columns |
 | `offsets` | The P-site offset of every considered read length. The votes of the samples are in `attr(res$offsets, "peaks")` |
 | `readlengths` | The read lengths that were used |
+| `suggested` | The read lengths that passed both checks |
 | `periodicity` | Per sample and read length: number of P-sites, share in frame 0, dominant frame and a score |
 | `frames` | P-sites per frame (0, 1, 2) for every sample and read length |
 | `signal` | Profiles of all considered read lengths before the correction |
@@ -237,10 +279,24 @@ Periodicity: the fraction of P-sites per frame. Without periodicity
 every frame has 1/3 (dashed line).
 
 ``` r
-plot_periodicity(res$frames)                                              # per read length
-plot_periodicity(res$frames, type = "heatmap", label_by = "label")        # per sample
-plot_periodicity(res$frames, type = "bar", readlengths = res$readlengths, color_by = "timepoint")
+ggplot(res$frames, aes(x = factor(readlength), y = fraction, fill = factor(frame))) +
+  geom_boxplot(outlier.size = 0.8) +
+  geom_hline(yintercept = 1/3, linetype = "dashed") +
+  labs(x = "Read length (nt)", y = "Fraction of P-sites in the CDS", fill = "Frame") +
+  theme_classic(base_size = 12)
 ```
+
+`plot_periodicity()` draws the frame distribution from `res$frames`:
+
+``` r
+plot_periodicity(res$frames)                                     # boxplots per read length
+plot_periodicity(res$frames, type = "heatmap")                   # frame 0 share per sample
+plot_periodicity(res$frames, type = "bar", color_by = "timepoint")  # frames summed per group
+```
+
+Other arguments: `readlengths`, `label_by`, `order_by`, `low_colour`,
+`high_colour`. Any column you want to use for `color_by` has to be in
+the `samples` table you gave the pipeline.
 
 The read length QC has its own plot functions (`plot_readlength_line()`,
 `plot_readlength_heatmap()` and `plot_readlength_qc()`). They return
@@ -286,18 +342,13 @@ only part of the read lengths.
 | `map_to_transcripts(counts, exons_tx)` | 5’ ends to transcript positions: transcript_id, tx_pos, readlength, count |
 | `build_signal_df_tx(mapped, tx_info, readlengths, features, upstream, downstream, threshold, common_set, samples)` | Profiles around the codons: sample_name, feature, readlength, position, signal |
 | `normalize_mat(mat, threshold, label)` | Filters and normalizes the sites (called inside the function above) |
-| `find_psite_offsets(signal_df, group_cols = "sample_name")` | Offset per read length: the highest peak before the start codon in each sample, then the most common position. Prints the votes |
+| `find_psite_offsets(signal_df, group_cols = "sample_name", offset_by = NULL)` | Offset per read length: the highest peak before the start codon in each sample, then the most common position among the samples that share an offset (`offset_by`). Ties go to the more negative position. Prints the votes |
 | `apply_psite_correction(signal_df, offsets)` | Adds `peak_position` and `position_corrected` (position minus offset) |
 | `psite_frames(mapped, tx_info, offsets, skip_codons = 5, samples = NULL)` | P-sites per frame of the CDS |
 | `periodicity_score(frames)` | Per sample and read length: number of P-sites, share in frame 0, dominant frame and a score from 0 (no periodicity) to 1 (all in one frame) |
-| `select_readlengths(offsets, score, min_agree = 0.9, min_frame0 = 0.8)` | Applies the two criteria and returns the read lengths that pass |
-| `metagene_pipeline(...)` | Runs everything above (see the settings section) |
-
-### Periodicity
-
-| Function | Purpose and arguments |
-|----|----|
-| `plot_periodicity(frames, type = "boxplot", readlengths = NULL, color_by = "sample_name", label_by = "sample_name", order_by = NULL, low_colour, high_colour)` | Plots the frame distribution of the P-sites. `type` is `"boxplot"`, `"heatmap"` or `"bar"` |
+| `plot_periodicity(frames, type = "boxplot", readlengths = NULL, color_by = "sample_name", label_by = "sample_name", order_by = NULL, low_colour, high_colour)` | Frame distribution as boxplot, heatmap or bar plot |
+| `select_readlengths(offsets, score, min_agree = 0.9, min_frame0 = 0.8)` | Applies the two criteria (shares over the samples that use each offset), prints the table and returns the read lengths that pass |
+| `metagene_pipeline(counts, annot, readlengths, ...)` | Runs everything above (see the settings section) |
 
 ## How it works
 
@@ -315,7 +366,8 @@ only part of the read lengths.
   ribosome’s P-site, and the distance depends on the read length. For
   each sample and read length, the highest peak before the start codon
   gives the offset (for example -12). The samples vote, and the most
-  common position is used for all samples.
+  common position is used (for all samples, or within each group with
+  `offset_by`).
 - **Periodicity:** a P-site is the 5’ end shifted by the offset. In the
   CDS, true P-sites fall mostly on the first nucleotide of a codon
   (frame 0). The share of P-sites per frame therefore checks the offsets
@@ -328,9 +380,9 @@ lengths of 27-29 nt mapped to the selected transcripts for about 94-95%
 of their reads, and their offsets were -11 or -12 with at least 93% of
 the samples agreeing. Frame 0 was the dominant frame for 27, 28 and 29
 nt. Read lengths outside this range had unclear offsets or little
-periodicity, and the automatic selection dropped them. Your data may
-look different, and the selection table printed by the pipeline shows
-why a read length was kept or dropped.
+periodicity, and the suggestion left them out. Your data may look
+different, and the selection table printed by the pipeline shows why a
+read length was kept or dropped.
 
 ## Notes and limitations
 
@@ -340,14 +392,15 @@ why a read length was kept or dropped.
 - Start and stop codons are taken from `start_codon` and `stop_codon`
   rows of the annotation, so annotations without these rows are not
   supported yet.
-- The offset comes from the start codon and is the same for all samples.
-  Offsets per group are not implemented. If the votes of your samples
-  disagree in a systematic way, check the vote table first.
+- The offset comes from the start codon and is applied to start and stop
+  profiles. It is shared by all samples unless you set `offset_by`. If
+  the votes of your samples disagree in a systematic way, check the vote
+  table first.
 - Soft-clipped bases are part of the read length. In our data this
   affected about 1.6% of the reads.
 - The offset is shared per read length. A read length with scattered
-  votes or no frame 0 dominance has no reliable offset and is left out
-  by the selection.
+  votes or no frame 0 dominance has no reliable offset and is not
+  suggested.
 
 ## Troubleshooting
 
