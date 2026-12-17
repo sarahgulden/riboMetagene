@@ -47,7 +47,7 @@ On a cluster, use `remotes` (not `devtools`) and restart R after installing, bec
 ## What you need
 
 | Input | Details |
-|------------------------------------|------------------------------------|
+|----|----|
 | BAM files | Genomic alignments, for example from STAR. Only the extraction step reads them. rRNA removal and the handling of multi-mappers happen before this package |
 | Annotation | A GFF3 or GTF of the same genome, imported with `rtracklayer::import()`. It needs a `type` column with exon, start_codon and stop_codon rows, and the columns `gene_id` and `transcript_id`. A `tag` column is optional. Chromosome names must match the BAMs |
 | Experiment information | Optional: columns such as tissue, timepoint or replicate in your sample table (see below) |
@@ -177,7 +177,7 @@ metagene_pipeline(counts, annot, readlengths,        # readlengths is required, 
 By default all samples share one offset per read length (the most common vote). `offset_by` changes this:
 
 | `offset_by` | Who shares an offset | When to use it |
-|------------------------|------------------------|------------------------|
+|----|----|----|
 | `NULL` (default) | All samples | The samples agree, as in most data sets |
 | `"sample_name"` | Every sample has its own offsets | Samples really differ and have many reads. One sample's peak is noisy |
 | a column of `samples`, e.g. `"library_prep"` | One set of offsets per group, votes within the group | Different library preparations or batches |
@@ -194,7 +194,7 @@ Look at the vote table first (`attr(res$offsets, "peaks")`). If most samples agr
 `metagene_pipeline()` returns a list:
 
 | Element | Content |
-|------------------------------------|------------------------------------|
+|----|----|
 | `corrected` | The main result: profiles of the used read lengths with `position_corrected`, one row per sample, read length, codon type and position, plus your experiment columns |
 | `offsets` | The P-site offset of every considered read length. The votes of the samples are in `attr(res$offsets, "peaks")` |
 | `readlengths` | The read lengths that were used |
@@ -252,7 +252,7 @@ The read length QC has its own plot functions (`plot_readlength_line()`, `plot_r
 ### Stage 1: BAM files
 
 | Function | Purpose and arguments |
-|------------------------------------|------------------------------------|
+|----|----|
 | `list_bam_samples(base_dir, pattern = "\\.bam$")` | Finds the BAM files (subfolders too). Returns `filepath`, `filename`, `sample_name` |
 | `bam_to_5prime_counts(bam_file, unique_only = FALSE, check_complete = TRUE)` | One BAM to a table of 5' ends (chr, pos, strand, readlength, count). Keeps all read lengths. Reports multi-mappers (NH \> 1), drops them with `unique_only`, stops on a truncated BAM |
 | `extract_5prime(samples, unique_only = FALSE, out_dir = NULL)` | Runs it for all samples. Failed samples are skipped with a message |
@@ -261,7 +261,7 @@ The read length QC has its own plot functions (`plot_readlength_line()`, `plot_r
 ### Read length QC
 
 | Function | Purpose and arguments |
-|------------------------------------|------------------------------------|
+|----|----|
 | `readlength_distribution(counts, samples = NULL)` | Data frame with `n` and `pct` per sample and read length, plus your columns |
 | `suggest_readlengths(qc, method = "cumulative", cutoff = 0.9, n = 5, contiguous = TRUE)` | Suggests read lengths: the most common ones until they cover `cutoff` of the reads (`method = "top_n"`: the `n` most common). `contiguous` fills gaps. Only a suggestion |
 | `plot_readlength_line(qc, color_by = "sample_name", highlight = NULL, length_range = NULL)` | Line plot of % of reads per read length |
@@ -273,7 +273,7 @@ The read length QC has its own plot functions (`plot_readlength_line()`, `plot_r
 ### Annotation
 
 | Function | Purpose and arguments |
-|------------------------------------|------------------------------------|
+|----|----|
 | `transcripts_with_tag(annotation, tag)` | IDs of the transcripts that carry a tag |
 | `prepare_annotation(annotation, prefer = NULL, fallback = "longest_cds", seed = 1)` | One transcript per gene. Returns `exons_tx` and `tx_info`. `fallback = "random"` uses the seed |
 | `build_transcript_table(annotation)`, `select_transcripts(tx_info, prefer, fallback, seed)` | The two parts of `prepare_annotation()` |
@@ -281,7 +281,7 @@ The read length QC has its own plot functions (`plot_readlength_line()`, `plot_r
 ### Steps of the pipeline (each can be run alone)
 
 | Function | Purpose and arguments |
-|------------------------------------|------------------------------------|
+|----|----|
 | `map_to_transcripts(counts, exons_tx)` | 5' ends to transcript positions: transcript_id, tx_pos, readlength, count |
 | `build_signal_df_tx(mapped, tx_info, readlengths, features, upstream, downstream, threshold, common_set, samples)` | Profiles around the codons: sample_name, feature, readlength, position, signal |
 | `normalize_mat(mat, threshold, label)` | Filters and normalizes the sites (called inside the function above) |

@@ -34,7 +34,6 @@
 #' @return A list with
 #'   \item{corrected}{profiles of the used read lengths with position_corrected}
 #'   \item{offsets}{offsets of all read lengths (with the votes in attr "peaks")}
-#'   \item{periodicity}{periodicity score per sample and read length}
 #'   \item{frames}{P-sites per frame, sample and read length}
 #'   \item{signal}{profiles of all read lengths, before the correction}
 #'   \item{readlengths}{the read lengths that were used}
@@ -101,11 +100,10 @@ metagene_pipeline <- function(counts, annot, readlengths, samples = NULL,
   cat("##### Step 4/5: periodicity in the CDS #####\n")
   frames <- psite_frames(mapped, annot, offsets, skip_codons = skip_codons,
                          samples = samples)
-  score  <- periodicity_score(frames)
 
   # 5. suggestion, your choice of read lengths, and the correction
   cat("##### Step 5/5: read lengths and correction #####\n")
-  suggested <- select_readlengths(offsets, score, min_agree = min_agree, min_frame0 = min_frame0)
+  suggested <- select_readlengths(offsets, frames, min_agree = min_agree, min_frame0 = min_frame0)
 
   if (select) {
     use_rl <- suggested
@@ -129,7 +127,7 @@ metagene_pipeline <- function(counts, annot, readlengths, samples = NULL,
   corrected_df <- corrected_df[!is.na(corrected_df$position_corrected), ]
   rownames(corrected_df) <- NULL
 
-  result <- list(corrected = corrected_df, offsets = offsets, periodicity = score,
+  result <- list(corrected = corrected_df, offsets = offsets,
                  frames = frames, signal = signal_df, readlengths = use_rl,
                  suggested = suggested)
   if (keep_mapped) result$mapped <- mapped

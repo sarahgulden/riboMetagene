@@ -2,41 +2,43 @@
 % Please edit documentation in R/transcript_dominance.R
 \name{transcript_dominance}
 \alias{transcript_dominance}
-\title{How much of the reads come from a few transcripts?}
+\title{How much of the counts come from a few transcripts?}
 \usage{
 transcript_dominance(
-  mapped,
+  rc,
   n = 10,
-  readlengths = NULL,
+  what = c("summary", "top"),
   annot = NULL,
-  samples = NULL
+  samples = NULL,
+  verbose = TRUE
 )
 }
 \arguments{
-\item{mapped}{Named list of tables from map_to_transcripts() (names = sample_name)}
+\item{rc}{Table from region_counts()}
 
-\item{n}{Number of most abundant transcripts for the second share}
+\item{n}{Number of most abundant transcripts for the second share (default 10)}
 
-\item{readlengths}{Optional: only use these read lengths, e.g. 27:29}
+\item{what}{"summary" (default): one row per sample. "top": the n most abundant transcripts
+of every sample, one row each}
 
-\item{annot}{Optional: the list from prepare_annotation(), to add the gene ID of the most
-abundant transcript (uses its element tx_info)}
+\item{annot}{Optional: the list from prepare_annotation(), to add the gene ID (uses its
+element tx_info)}
 
 \item{samples}{Optional data frame with sample_name plus experiment columns to add}
+
+\item{verbose}{Print a short explanation (default TRUE)}
 }
 \value{
-A data.frame with one row per sample: sample_name, mapped_reads, top1_transcript,
-top1_share (percent of the mapped reads), top_n_share (percent in the n most abundant
-transcripts), plus top1_gene and the experiment columns if given
+what = "summary": a data.frame with one row per sample: sample_name, n_top, cds_counts,
+top1_transcript, top1_share (percent of the CDS counts), top_n_share (percent in the n most
+abundant transcripts), plus top1_gene and the experiment columns if given.
+what = "top": sample_name, rank, transcript_id, n (counts), share and cumulative_share
+(percent), plus gene_id if annot is given
 }
 \description{
-For every sample, the share of the mapped reads that lies in the most abundant
-transcript and in the \code{n} most abundant transcripts. A few very abundant transcripts
-(for example one gene in kidney or liver) can dominate everything that adds up reads over
-transcripts, such as the frame distribution or the ribosome density. The normalized
-metagene profile is not affected, because every transcript counts equally there.
-}
-\details{
-A read that lies in exons of two selected transcripts (overlapping genes) is counted for
-both, as in the mapped tables.
+For every sample, the share of the CDS counts that lies in the most abundant transcript and in
+the 'n' most abundant transcripts. A few very abundant transcripts can dominate everything that adds up counts over transcripts, such as the
+library size of the TE, or the pooled ribosome density. The normalized metagene profile is not
+affected, because every transcript counts equally there. It can be used for Ribo-seq and for
+RNA-seq counts (call it once for each table).
 }

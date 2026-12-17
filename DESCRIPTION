@@ -20,7 +20,7 @@ Imports:
     rlang,
     Rsamtools,
     S4Vectors
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.2
 URL: https://github.com/sarahgulden/riboMetagene
 BugReports: https://github.com/sarahgulden/riboMetagene/issues
 Suggests: 

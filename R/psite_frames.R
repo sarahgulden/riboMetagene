@@ -77,39 +77,3 @@ psite_frames <- function(mapped, annot, offsets, skip_codons = 5, samples = NULL
   }
   df
 }
-
-#' Periodicity score per sample and read length
-#'
-#' From the frame fractions (f0, f1, f2) it calculates the amplitude of the signal at period 3:
-#' sqrt(f0^2 + f1^2 + f2^2 - f0*f1 - f0*f2 - f1*f2). It is 0 if the three frames are equal
-#' and 1 if all P-sites are in one frame.
-#'
-#' @param frames Data frame from psite_frames()
-#' @return A data.frame: sample_name, readlength, n_psites, frame0 (fraction in frame 0),
-#'   dominant_frame, score (plus the experiment columns if frames has them)
-#' @export
-periodicity_score <- function(frames) {
-
-  groups <- split(frames, paste(frames$sample_name, frames$readlength))
-
-  rows <- lapply(groups, function(d) {
-    if (sum(d$n) == 0) return(NULL)
-    f <- d$fraction[order(d$frame)]                 # fractions of frame 0, 1, 2
-    data.frame(
-      sample_name    = d$sample_name[1],
-      readlength     = d$readlength[1],
-      n_psites       = sum(d$n),
-      frame0         = f[1],
-      dominant_frame = d$frame[which.max(d$fraction)],
-      score          = sqrt(sum(f^2) - f[1] * f[2] - f[1] * f[3] - f[2] * f[3]),
-      stringsAsFactors = FALSE
-    )
-  })
-  out <- do.call(rbind, rows)
-  rownames(out) <- NULL
-
-  # carry over the experiment columns
-  meta <- unique(frames[, setdiff(colnames(frames), c("readlength", "frame", "n", "fraction")),
-                        drop = FALSE])
-  merge(out, meta, by = "sample_name")
-}

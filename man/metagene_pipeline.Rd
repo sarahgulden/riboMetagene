@@ -68,7 +68,6 @@ covers (separately for the start and the stop window)}
 A list with
 \item{corrected}{profiles of the used read lengths with position_corrected}
 \item{offsets}{offsets of all read lengths (with the votes in attr "peaks")}
-\item{periodicity}{periodicity score per sample and read length}
 \item{frames}{P-sites per frame, sample and read length}
 \item{signal}{profiles of all read lengths, before the correction}
 \item{readlengths}{the read lengths that were used}

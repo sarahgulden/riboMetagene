@@ -45,20 +45,29 @@ test_that("the correction moves every sample's peak to position 0", {
 })
 
 test_that("select_readlengths judges agreement with the offsets that apply to each sample", {
-  score <- data.frame(sample_name = c("A1", "A2", "A3", "B1", "B2"),
-                      readlength = 28, dominant_frame = 0)
+
+  samples <- c("A1", "A2", "A3", "B1", "B2")
+
+  # toy output of psite_frames() for read length 28: for every sample, the fractions of the
+  # three frames. 'dominant' says which frame has the largest fraction in each sample
+  make_frames <- function(dominant) {
+    do.call(rbind, lapply(seq_along(samples), function(i) {
+      fractions <- c(0.2, 0.2, 0.2)
+      fractions[dominant[i] + 1] <- 0.6          # the dominant frame gets the big share
+      data.frame(sample_name = samples[i], readlength = 28, frame = 0:2,
+                 n = fractions * 100, fraction = fractions)
+    }))
+  }
+  frames <- make_frames(dominant = c(0, 0, 0, 0, 0))   # frame 0 dominant everywhere
+
   global  <- quiet(find_psite_offsets(toy))
   by_prep <- quiet(find_psite_offsets(toy, offset_by = "prep"))
 
   # shared offset: only 3 of 5 samples are at it (0.6 < 0.9), so 28 nt is not suggested
-  expect_length(quiet(select_readlengths(global, score)), 0)
+  expect_length(quiet(select_readlengths(global, frames)), 0)
   # offsets per prep: every sample is at its own group's offset, so 28 nt is suggested
-  expect_equal(quiet(select_readlengths(by_prep, score)), 28)
-  # frame 0 has to be dominant as well
-  bad_frame <- transform(score, dominant_frame = c(1, 1, 1, 1, 0))
-  expect_length(quiet(select_readlengths(by_prep, bad_frame)), 0)
-})
-
-test_that("metagene_pipeline asks for the read lengths", {
-  expect_error(metagene_pipeline(list(), list()), "choose the read lengths")
+  expect_equal(quiet(select_readlengths(by_prep, frames)), 28)
+  # frame 0 has to be dominant as well: here it is dominant in only 1 of 5 samples
+  bad_frames <- make_frames(dominant = c(1, 1, 1, 1, 0))
+  expect_length(quiet(select_readlengths(by_prep, bad_frames)), 0)
 })

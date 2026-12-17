@@ -10,6 +10,8 @@ bam_to_5prime_counts(bam_file, unique_only = FALSE, check_complete = TRUE)
 \item{bam_file}{Path to a BAM file}
 
 \item{unique_only}{If TRUE, keep only uniquely mapped alignments (NH tag == 1)}
+
+\item{check_complete}{If TRUE (default), stop if the BAM file looks truncated}
 }
 \value{
 A data.frame with columns: chr, pos, strand, readlength, count
@@ -18,4 +20,5 @@ A data.frame with columns: chr, pos, strand, readlength, count
 Reads the BAM once and keeps, for every read, only its 5' end (1 nt, strand-aware)
 and its read length. Identical entries are merged and counted, so the result
 is much smaller than the BAM and does not depend on any annotation.
+Only single-end data are supported: the function stops if the BAM contains paired reads.
 }

@@ -4,19 +4,19 @@
 \alias{select_readlengths}
 \title{Suggest read lengths with consistent offsets and clear periodicity}
 \usage{
-select_readlengths(offsets, score, min_agree = 0.9, min_frame0 = 0.8)
+select_readlengths(offsets, frames, min_agree = 0.9, min_frame0 = 0.8)
 }
 \arguments{
 \item{offsets}{Data frame from find_psite_offsets()}
 
-\item{score}{Data frame from periodicity_score()}
+\item{frames}{Data frame from psite_frames() (res$frames of metagene_pipeline())}
 
 \item{min_agree}{Minimum share of samples at their offset (default 0.9)}
 
 \item{min_frame0}{Minimum share of samples with frame 0 dominant (default 0.8)}
 }
 \value{
-The suggested read lengths (the table of both criteria is printed)
+The suggested read lengths (the table of the criteria is printed)
 }
 \description{
 A read length is suggested if (1) at least \code{min_agree} of the samples have their start-codon
@@ -25,5 +25,8 @@ frame 0 is the dominant frame of the P-sites in the CDS. Both are shares over al
 With offsets per sample, (1) is always 1 and only (2) decides.
 }
 \details{
+The printed table also shows \code{frame0_fraction}, the mean fraction of the P-sites in frame 0
+(1/3 would mean no periodicity). It is not used for the suggestion.
+
 This is only a suggestion. Nothing is applied: you choose the read lengths yourself.
 }

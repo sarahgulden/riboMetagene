@@ -4,17 +4,31 @@
 \alias{map_to_transcripts}
 \title{Map 5' end count tables to transcript coordinates}
 \usage{
-map_to_transcripts(counts, annot)
+map_to_transcripts(
+  counts,
+  annot,
+  strand = c("same", "reverse"),
+  verbose = TRUE
+)
 }
 \arguments{
 \item{counts}{One count table (from bam_to_5prime_counts()) or a named list of them
 (from extract_5prime() or read_5prime_tables())}
 
-\item{annot}{The list from prepare_annotation() (uses its element exon_tx)}
+\item{annot}{The list from prepare_annotation() (uses its element exons_tx)}
+
+\item{strand}{"same" (default): the read is on the strand of its transcript, as in the
+Ribo-seq data. "reverse": the read is on the opposite strand, as in reverse-stranded
+RNA-seq libraries (most dUTP kits); the strand of the 5' ends is flipped before mapping.
+Check it on one sample: with the wrong setting almost no reads map.}
+
+\item{verbose}{Show a progress bar over the samples and a table with the mapping report
+at the end. Default TRUE}
 }
 \value{
 Same structure as \code{counts}: each table has the columns
-transcript_id, tx_pos, readlength, count (number of reads whose 5' end is there)
+transcript_id, tx_pos, readlength, count (number of reads whose 5' end is there).
+The mapping report (one row per sample) is stored as attr(result, "mapping_report").
 }
 \description{
 Converts the genomic 5' end positions from extract_5prime() into positions along the
