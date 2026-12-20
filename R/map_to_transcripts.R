@@ -134,7 +134,7 @@ map_one_sample <- function(tab, ex, tx_offset, strand, name) {
 
 # internal: print the explanation and the table (sample names shortened for the display)
 print_mapping_report <- function(report, strand) {
-  cat("\nMapping report. reads: all reads of the sample. mapped: reads whose 5' end lies in an",
+  say("\nMapping report. reads: all reads of the sample. mapped: reads whose 5' end lies in an",
       "exon of a selected transcript (counted once). not_in_annotation: reads on sequences",
       "that are not in the annotation (for example scaffolds). outside_exons: reads on known",
       "sequences that are not in an exon of a selected transcript (introns, intergenic,",
@@ -143,8 +143,8 @@ print_mapping_report <- function(report, strand) {
   shown <- report
   shown$mapped_pct <- round(shown$mapped_pct, 1)
   rownames(shown)  <- shorten_names(rownames(report))
-  if (strand == "reverse") cat("The strand of the 5' ends was reversed (reverse-stranded library).\n")
-  print(shown)
+  if (strand == "reverse") say("The strand of the 5' ends was reversed (reverse-stranded library).\n")
+  say_table(shown)
   invisible(report)
 }
 

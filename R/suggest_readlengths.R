@@ -63,13 +63,13 @@ suggest_readlengths <- function(qc, cutoff = NULL, n = NULL, contiguous = TRUE) 
   in_range <- qc$readlength %in% chosen
   covered  <- tapply(qc$pct[in_range], qc$sample_name[in_range], sum)
 
-  cat("Rule:", rule, "\n")
+  say("Rule:", rule, "\n")
   if (contiguous) {
-    cat("Suggested read lengths:", min(chosen), "-", max(chosen), "nt\n")
+    say("Suggested read lengths:", min(chosen), "-", max(chosen), "nt\n")
   } else {
-    cat("Suggested read lengths:", paste(chosen, collapse = ", "), "nt\n")
+    say("Suggested read lengths:", paste(chosen, collapse = ", "), "nt\n")
   }
-  cat("They cover on average", round(mean(covered), 1), "% of the reads (lowest sample:",
+  say("They cover on average", round(mean(covered), 1), "% of the reads (lowest sample:",
       round(min(covered), 1), "%)\n")
 
   chosen

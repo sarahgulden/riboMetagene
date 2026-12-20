@@ -16,7 +16,7 @@ toy_annot <- list(tx_info = toy_tx)
 
 run_signal <- function(...) {
   out <- NULL
-  invisible(utils::capture.output(
+  invisible(msg_lines(
     out <- build_signal_df_tx(toy_mapped, toy_annot, readlengths = 27, features = "start",
                               upstream = 3, downstream = 3, ...)
   ))
@@ -47,7 +47,7 @@ test_that("profile has one row per position and the expected columns", {
 test_that("min_nonzero does not depend on the window length", {
   # same sites, longer window: the same transcript is kept
   out <- NULL
-  invisible(utils::capture.output(
+  invisible(msg_lines(
     out <- build_signal_df_tx(toy_mapped, toy_annot, readlengths = 27, features = "start",
                               upstream = 8, downstream = 20, min_nonzero = 3)
   ))
@@ -80,13 +80,13 @@ test_that("top_upstream_peaks complains about a missing column", {
 })
 
 test_that("the summary table says how many sites were kept out of all sites with a window", {
-  expect_output(
+  expect_says(
     build_signal_df_tx(toy_mapped, toy_annot, readlengths = 27, features = "start",
                        upstream = 3, downstream = 3, min_nonzero = 3),
-    "complete window: start 2"
+    "Start codon \\(2 transcripts with a complete window\\)"
   )
   # one site of two is kept in sample s1 at read length 27
-  expect_output(
+  expect_says(
     build_signal_df_tx(toy_mapped, toy_annot, readlengths = 27, features = "start",
                        upstream = 3, downstream = 3, min_nonzero = 3),
     "s1 +1"
@@ -94,20 +94,20 @@ test_that("the summary table says how many sites were kept out of all sites with
 })
 
 test_that("the message says how many transcripts there were in total", {
-  expect_output(
+  expect_says(
     build_signal_df_tx(toy_mapped, toy_annot, readlengths = 27, features = "start",
                        upstream = 3, downstream = 3, min_nonzero = 3),
     "start codon: 2 of 2 transcripts have a complete window"
   )
   # a window of 30 nt after the stop codon does not fit into the 10 nt 3' UTR: no transcript
   # has a complete window, so the message comes first and then the function stops
-  out <- utils::capture.output(
+  out <- msg_lines(
     try(build_signal_df_tx(toy_mapped, toy_annot, readlengths = 27, features = "stop",
                            upstream = 3, downstream = 30, min_nonzero = 1), silent = TRUE)
   )
   expect_true(any(grepl("stop codon: 0 of 2 transcripts", out)))
   expect_error(
-    utils::capture.output(
+    msg_lines(
       build_signal_df_tx(toy_mapped, toy_annot, readlengths = 27, features = "stop",
                          upstream = 3, downstream = 30, min_nonzero = 1)
     ),
@@ -128,7 +128,7 @@ test_that("start and stop codon can have different windows", {
                                   tx_pos = c(8L, 9L, 11L, 33L, 35L, 38L),
                                   readlength = 27L, count = 1))
   out <- NULL
-  invisible(utils::capture.output(
+  invisible(msg_lines(
     out <- build_signal_df_tx(mapped2, toy_annot, readlengths = 27,
                               upstream = c(start = 3, stop = 5),
                               downstream = c(start = 6, stop = 2), min_nonzero = 3)
@@ -156,19 +156,19 @@ vt_mapped <- list(s1 = data.frame(transcript_id = c("t1", "t1", "t1", "t3"),
 vt_annot <- list(tx_info = vt_tx)
 
 test_that("verbose prints why transcripts have no window and a table of the sites kept", {
-  out <- utils::capture.output(
+  out <- msg_lines(
     res <- build_signal_df_tx(vt_mapped, vt_annot, readlengths = 27, features = "start",
                               upstream = 3, downstream = 3, min_nonzero = 3)
   )
   expect_true(any(grepl("2 of 3 transcripts have a complete window", out)))
   expect_true(any(grepl("5' UTR < 3 nt: 1", out)))            # t2 is too short
-  expect_true(any(grepl("complete window: start 2", out)))
+  expect_true(any(grepl("Start codon \\(2 transcripts with a complete window\\)", out)))
   expect_true(any(grepl("s1 +1", out)))                       # t1 kept, t3 has reads at 1 position only
   expect_equal(unique(res$n_sites), 1)
 })
 
 test_that("verbose = FALSE prints nothing", {
-  expect_length(utils::capture.output(invisible(
+  expect_length(msg_lines(invisible(
     build_signal_df_tx(vt_mapped, vt_annot, readlengths = 27, features = "start",
                        upstream = 3, downstream = 3, min_nonzero = 3, verbose = FALSE)
   )), 0)

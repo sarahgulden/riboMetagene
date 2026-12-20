@@ -30,8 +30,8 @@ element tx_info)}
 }
 \value{
 what = "summary": a data.frame with one row per sample: sample_name, n_top, cds_counts,
-top1_transcript, top1_share (percent of the CDS counts), top_n_share (percent in the n most
-abundant transcripts), plus top1_gene and the experiment columns if given.
+top1_transcript_id, top1_share (percent of the CDS counts), top_n_share (percent in the n most
+abundant transcripts), plus top1_gene_id and the experiment columns if given.
 what = "top": sample_name, rank, transcript_id, n (counts), share and cumulative_share
 (percent), plus gene_id if annot is given
 }

@@ -10,7 +10,8 @@ plot_region_share(
   samples = NULL,
   group_by = "sample_name",
   pair_col = "rna_sample",
-  regions = c("5UTR", "CDS", "3UTR")
+  regions = c("5UTR", "CDS", "3UTR"),
+  ncol = 2
 )
 }
 \arguments{
@@ -27,6 +28,8 @@ and RNA-seq of a pair have the same label), "tissue", "months" or c("tissue", "m
 \item{pair_col}{Column of samples with the RNA-seq sample name (default "rna_sample")}
 
 \item{regions}{Regions to show (default all three)}
+
+\item{ncol}{Number of panel columns (e.g. 2 for wider panels).}
 }
 \value{
 A ggplot object, which can be extended with + ggplot2::...

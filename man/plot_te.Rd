@@ -4,27 +4,52 @@
 \alias{plot_te}
 \title{Plot the translation efficiency}
 \usage{
-plot_te(te, x = "sample_name", color_by = NULL, transcript = NULL)
+plot_te(
+  te,
+  x = "sample_name",
+  color_by = NULL,
+  transcript = NULL,
+  type = c("box", "scatter"),
+  fold = 2
+)
 }
 \arguments{
 \item{te}{The table from translation_efficiency()}
 
-\item{x}{Column of te for the x axis (default "sample_name"; a column such as "label"
-or "months" is easier to read)}
+\item{x}{Column of te for the x axis (box) or for the panels (scatter), default
+"sample_name"; a column such as "label" or "months" is easier to read. For the scatter
+plot several columns are possible, for example c("tissue", "months").}
 
-\item{color_by}{Optional column of te for the colour, for example "tissue"}
+\item{color_by}{Optional column of te for the colour, for example "tissue" (box only)}
 
-\item{transcript}{Optional transcript ID(s) for the gene view}
+\item{transcript}{these transcripts are marked and labelled, together with every transcript that has a name in a column gene_name of 'te'}
+
+\item{type}{"box" (default) or "scatter"}
+
+\item{fold}{Scatter plot: fold change relative to the median TE that counts as higher or
+lower (default 2)}
 }
 \value{
 A ggplot object, which can be extended with + ggplot2::...
 }
 \description{
-Without 'transcript': one box per sample (or group) of the log2 TE of all transcripts that
-have a TE. The dashed line is a TE of 1 (log2 TE = 0).
+Three views of the table from translation_efficiency():
 }
 \details{
-With 'transcript': the gene view. For each given transcript, the Ribo-seq cpm, the RNA-seq
-cpm and the log2 TE are shown per sample. The cpm are shown for all samples; the log2 TE
-is missing (not drawn) in samples where one of the two libraries has too few counts.
+\itemize{
+\item \code{type = "box"} (default), without 'transcript': one box per sample (or group) of the
+log2 TE of all transcripts that have a TE. The dashed line is a TE of 1 (log2 TE = 0).
+\item \code{type = "box"}, with 'transcript': the gene view. For each given transcript, the
+Ribo-seq cpm, the RNA-seq cpm and the log2 TE are shown per sample. The cpm are shown
+for all samples; the log2 TE is missing (not drawn) in samples where one of the two
+libraries has too few counts.
+\item \code{type = "scatter"}: one panel per sample (or group) with the RNA-seq cpm on the x axis
+and the Ribo-seq cpm on the y axis (both log scale), one dot per transcript. Dots on the
+dashed diagonal have a TE of 1; dots above it have a higher TE, dots below a lower TE.
+The solid line is the median TE of the panel, the dotted lines are \code{fold}-fold higher and
+lower than the median. Dots beyond the dotted lines are coloured. This is descriptive,
+there is no statistical test. If a panel holds several samples (for example all replicates
+of a time point), the cpm of each transcript are averaged over the samples in which it
+has a TE.
+}
 }

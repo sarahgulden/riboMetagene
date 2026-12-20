@@ -10,7 +10,7 @@ ctrl_annot <- list(tx_info = ctrl_tx)
 
 quiet_ctrl <- function(...) {
   out <- NULL
-  invisible(utils::capture.output(out <- make_control_sites(ctrl_sites, ctrl_annot, ...)))
+  invisible(msg_lines(out <- make_control_sites(ctrl_sites, ctrl_annot, ...)))
   out
 }
 

@@ -11,7 +11,7 @@
 #' @param seed Seed of the random choice
 #' @return The rows of `sites_tx` that were chosen (same columns, original order)
 #' @export
-one_site_per_transcript <- function(sites_tx, annot, regions = "CDS", cds_margin = 15, seed = 1) {
+one_site_per_transcript <- function(sites_tx, annot, regions = "CDS", cds_margin = 45, seed = 1) {
 
   check_annot(annot, "tx_info")
   s <- filter_sites(sites_tx, annot$tx_info, regions, cds_margin, set = "sites")
@@ -23,7 +23,7 @@ one_site_per_transcript <- function(sites_tx, annot, regions = "CDS", cds_margin
   s <- s[sort(chosen), , drop = FALSE]
   rownames(s) <- NULL
 
-  cat("Kept one site for each of ", nrow(s), " transcripts (from ",
+  say("Kept one site for each of ", nrow(s), " transcripts (from ",
       length(unlist(rows_by_tx)), " sites)\n", sep = "")
   s
 }

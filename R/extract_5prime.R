@@ -15,13 +15,13 @@ extract_5prime <- function(samples, unique_only = FALSE, out_dir = NULL) {
   for (i in seq_len(nrow(samples))) {
 
     name <- samples$sample_name[i]
-    cat("=== Sample", i, "of", nrow(samples), ":", name, "===\n")
+    say("=== Sample", i, "of", nrow(samples), ":", name, "===\n")
 
     rds_file <- if (!is.null(out_dir)) file.path(out_dir, paste0(name, ".rds")) else NULL
 
     # already done in an earlier run? then just load it
     if (!is.null(rds_file) && file.exists(rds_file)) {
-      cat("Found a saved table, loading it\n")
+      say("Found a saved table, loading it\n")
       result[[name]] <- readRDS(rds_file)
       next
     }
@@ -30,7 +30,7 @@ extract_5prime <- function(samples, unique_only = FALSE, out_dir = NULL) {
     tab <- tryCatch(
       bam_to_5prime_counts(samples$filepath[i], unique_only = unique_only),
       error = function(e) {
-        cat("FAILED:", conditionMessage(e), "\n")
+        say("FAILED:", conditionMessage(e), "\n")
         NULL
       }
     )
@@ -40,6 +40,6 @@ extract_5prime <- function(samples, unique_only = FALSE, out_dir = NULL) {
     result[[name]] <- tab
   }
 
-  cat("Done:", length(result), "of", nrow(samples), "samples\n")
+  say("Done:", length(result), "of", nrow(samples), "samples\n")
   result
 }

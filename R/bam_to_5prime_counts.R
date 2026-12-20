@@ -23,7 +23,7 @@ bam_to_5prime_counts <- function(bam_file, unique_only = FALSE, check_complete =
     bam_file,
     param = Rsamtools::ScanBamParam(tag = "NH", what = "flag")
   )
-  cat("Read", length(aln), "alignments from", basename(bam_file), "\n")
+  say("Read", length(aln), "alignments from", basename(bam_file), "\n")
 
   # 2. only single-end data are supported (flag bit 1 = read is paired)
   flag <- S4Vectors::mcols(aln)$flag
@@ -36,7 +36,7 @@ bam_to_5prime_counts <- function(bam_file, unique_only = FALSE, check_complete =
   nh <- S4Vectors::mcols(aln)$NH
   if (!is.null(nh)) {
     n_multi <- sum(nh > 1, na.rm = TRUE)
-    cat(n_multi, "alignments have NH > 1 (multi-mappers)\n")
+    say(n_multi, "alignments have NH > 1 (multi-mappers)\n")
     if (unique_only && n_multi > 0) aln <- aln[which(nh == 1)]
   }
 

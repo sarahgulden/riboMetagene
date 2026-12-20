@@ -34,8 +34,8 @@ find_psite_offsets <- function(signal_df, offset_by = NULL) {
   rownames(peaks) <- NULL
 
   # 2. show how the samples voted: rows = read length, columns = peak position
-  cat("Votes per read length (columns = peak position, values = number of samples):\n")
-  print(table(peaks$readlength, peaks$position))
+  say("Votes per read length (columns = peak position, values = number of samples):\n")
+  say_table(table(peaks$readlength, peaks$position))
 
   # 3. which samples share one set of offsets? (all, a group, or each sample alone)
   grp <- if (is.null(offset_by)) {
@@ -69,8 +69,8 @@ find_psite_offsets <- function(signal_df, offset_by = NULL) {
     out <- out[do.call(order, c(out[offset_by], list(out$readlength))),
                c("readlength", offset_by, "peak_position")]
 
-    cat("Offsets per read length (columns = offset, values = number of groups with it):\n")
-    print(table(out$readlength, out$peak_position))
+    say("Offsets per read length (columns = offset, values = number of groups with it):\n")
+    say_table(table(out$readlength, out$peak_position))
   }
   rownames(out) <- NULL
 

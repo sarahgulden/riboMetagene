@@ -25,15 +25,16 @@
 #'   so start and stop profiles come from the same genes
 #' @param samples Optional data frame with sample_name plus experiment columns to add
 #' @param verbose If TRUE (default), prints for every feature how many transcripts have a
-#'   complete window (and why the others do not), a progress bar over the samples, and a
-#'   table of the sites kept per sample and read length
+#'   complete window (and why the others do not), a progress bar over the samples, and one
+#'   table per feature (start codon, stop codon) of the sites kept per sample and read length
 #' @return A data.frame: sample_name, feature, readlength, position, signal (mean of the
 #'   normalized sites), n_sites (number of sites the profile is based on), raw_count
 #'   (sum of the raw 5' end counts of these sites at the position), plus experiment columns
 #' @export
 build_signal_df_tx <- function(mapped, annot, readlengths,
                                features = c("start", "stop"),
-                               upstream = 25, downstream = 25,
+                               upstream = c(start = 25, stop = 50),
+                               downstream = c(start = 25, stop = 10),
                                min_nonzero = 3, threshold = NULL,
                                common_set = FALSE, samples = NULL, verbose = TRUE) {
 
@@ -116,7 +117,7 @@ build_signal_df_tx <- function(mapped, annot, readlengths,
   }
   if (verbose) {
     for (feat in names(sites)) {
-      cat(feat, " codon: ", nrow(sites[[feat]]), " of ", nrow(tx_info),
+      say(feat, " codon: ", nrow(sites[[feat]]), " of ", nrow(tx_info),
           " transcripts have a complete window",
           if (common_set && length(sites) > 1) " [restricted to the common set]" else "",
           ". Too short: ", why[[feat]], " (a transcript can be too short in both)\n", sep = "")
@@ -184,18 +185,17 @@ build_signal_df_tx <- function(mapped, annot, readlengths,
   }
   if (verbose) close(pb)
 
-  # one table for all features: rows = samples, columns = feature and read length
+  # one table per feature: rows = samples, columns = read lengths
   if (verbose) {
-    summary_tab <- do.call(cbind, lapply(names(sites), function(feat) {
-      m <- kept_tab[[feat]]
-      colnames(m) <- paste(feat, colnames(m), sep = "_")
-      m
-    }))
     n_window <- vapply(sites, nrow, integer(1))
-    cat("\nSites kept per sample, feature and read length (", rule, "). ",
-        "Sites with a complete window: ",
-        paste(names(sites), n_window, collapse = ", "), "\n", sep = "")
-    print(summary_tab)
+    say("\nSites kept per sample and read length (", rule, ")\n", sep = "")
+    for (feat in names(sites)) {
+      m <- kept_tab[[feat]]
+      names(dimnames(m)) <- c("sample", "read length")     # labels the rows and the columns
+      say("\n", if (feat == "start") "Start codon" else "Stop codon",
+          " (", n_window[[feat]], " transcripts with a complete window)\n", sep = "")
+      say_table(m)
+    }
   }
 
   df <- do.call(rbind, all_rows)

@@ -15,7 +15,7 @@ filter_sites <- function(sites_tx, tx_info, regions = "CDS", cds_margin = 15, se
     }
     n_before <- nrow(sites_tx)
     sites_tx <- sites_tx[sites_tx$region %in% regions, , drop = FALSE]
-    cat(set, ": ", nrow(sites_tx), " of ", n_before, " sites are in ",
+    say(set, ": ", nrow(sites_tx), " of ", n_before, " sites are in ",
         paste(regions, collapse = " / "), "\n", sep = "")
     if (nrow(sites_tx) == 0) stop("No site is in the chosen regions", call. = FALSE)
   }
@@ -28,7 +28,7 @@ filter_sites <- function(sites_tx, tx_info, regions = "CDS", cds_margin = 15, se
       j      <- match(sites_tx$transcript_id, tx_info$transcript_id)
       inside <- sites_tx$cds_pos > cds_margin & sites_tx$cds_pos <= tx_info$cds_len[j] - cds_margin
       inside <- !in_cds | (!is.na(inside) & inside)
-      cat(set, ": ", sum(in_cds & inside), " of ", sum(in_cds), " CDS sites are more than ",
+      say(set, ": ", sum(in_cds & inside), " of ", sum(in_cds), " CDS sites are more than ",
           cds_margin, " nt away from both ends of the CDS\n", sep = "")
       sites_tx <- sites_tx[inside, , drop = FALSE]
       if (nrow(sites_tx) == 0) stop("No site is far enough from the ends of the CDS", call. = FALSE)

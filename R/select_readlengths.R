@@ -49,12 +49,12 @@ select_readlengths <- function(offsets, frames, min_agree = 0.9, min_frame0 = 0.
   res$keep   <- !is.na(res$agree) & !is.na(res$frame0) &
     res$agree >= min_agree & res$frame0 >= min_frame0
 
-  print(data.frame(readlength = res$readlength, offset = res$offset,
+  say_table(data.frame(readlength = res$readlength, offset = res$offset,
                    agree = round(res$agree, 2), frame0_dominant = round(res$frame0, 2),
                    frame0_fraction = round(res$frame0_fraction, 2), keep = res$keep))
   if ("sample_name" %in% group_cols) {
-    cat("Offsets are per sample, so `agree` is always 1: read lengths are judged by frame 0 only.\n")
+    say("Offsets are per sample, so `agree` is always 1: read lengths are judged by frame 0 only.\n")
   }
-  cat("Suggested read lengths:", paste(res$readlength[res$keep], collapse = ", "), "\n")
+  say("Suggested read lengths:", paste(res$readlength[res$keep], collapse = ", "), "\n")
   res$readlength[res$keep]
 }

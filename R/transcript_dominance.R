@@ -15,8 +15,8 @@
 #' @param samples Optional data frame with sample_name plus experiment columns to add
 #' @param verbose Print a short explanation (default TRUE)
 #' @return what = "summary": a data.frame with one row per sample: sample_name, n_top, cds_counts,
-#'   top1_transcript, top1_share (percent of the CDS counts), top_n_share (percent in the n most
-#'   abundant transcripts), plus top1_gene and the experiment columns if given.
+#'   top1_transcript_id, top1_share (percent of the CDS counts), top_n_share (percent in the n most
+#'   abundant transcripts), plus top1_gene_id and the experiment columns if given.
 #'   what = "top": sample_name, rank, transcript_id, n (counts), share and cumulative_share
 #'   (percent), plus gene_id if annot is given
 #' @export
@@ -47,7 +47,7 @@ transcript_dominance <- function(rc, n = 10, what = c("summary", "top"),
       sample_name     = name,
       n_top           = n,
       cds_counts      = total,
-      top1_transcript = x$transcript_id[1],
+      top1_transcript_id = x$transcript_id[1],
       top1_share      = if (total > 0) round(100 * x$n[1] / total, 1) else NA_real_,
       top_n_share     = if (total > 0) round(100 * sum(x$n[seq_len(k)]) / total, 1) else NA_real_,
       stringsAsFactors = FALSE)
@@ -65,7 +65,7 @@ transcript_dominance <- function(rc, n = 10, what = c("summary", "top"),
 
   if (what == "summary") {
     res <- do.call(rbind, summary_rows)
-    if (!is.null(annot)) res$top1_gene <- tx_info$gene_id[match(res$top1_transcript, tx_info$transcript_id)]
+    if (!is.null(annot)) res$top1_gene_id <- tx_info$gene_id[match(res$top1_transcript_id, tx_info$transcript_id)]
     if (!is.null(samples)) {
       meta <- samples[, setdiff(colnames(samples), c("filepath", "filename", "sample_name")), drop = FALSE]
       res  <- cbind(res, meta[match(res$sample_name, samples$sample_name), , drop = FALSE])

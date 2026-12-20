@@ -30,16 +30,16 @@ test_that("verbose prints how many samples are averaged per group", {
   # both samples have the same age, so they form one group of 2 samples
   same_age <- toy
   same_age$timepoint <- 3
-  out <- utils::capture.output(plot_metagene(same_age, color_by = "timepoint"))
+  out <- msg_lines(plot_metagene(same_age, color_by = "timepoint"))
   expect_true(any(grepl("Samples averaged per group", out)))
   expect_true(any(grepl("3 +2$", out)))             # timepoint 3: 2 samples
 
   # different ages: one sample per group
-  out <- utils::capture.output(plot_metagene(toy, color_by = "timepoint"))
+  out <- msg_lines(plot_metagene(toy, color_by = "timepoint"))
   expect_true(sum(grepl("^ +(3|20) +1$", out)) == 2)
 
   # verbose = FALSE prints nothing
-  expect_length(utils::capture.output(plot_metagene(toy, color_by = "timepoint", verbose = FALSE)), 0)
+  expect_length(msg_lines(plot_metagene(toy, color_by = "timepoint", verbose = FALSE)), 0)
 })
 
 test_that("legend_key must be line or point", {
@@ -71,13 +71,13 @@ test_that("verbose prints how many sites stand behind the profiles", {
   rc$timepoint  <- ifelse(rc$sample_name == "a", 3, 20)
 
   # two groups with one sample each
-  out <- utils::capture.output(invisible(plot_metagene(rc, color_by = "timepoint")))
+  out <- msg_lines(invisible(plot_metagene(rc, color_by = "timepoint")))
   expect_true(any(grepl("Sites per profile", out)))
   expect_true(any(grepl("3 +site +10 +10 +10", out)))
   expect_true(any(grepl("20 +site +30 +30 +30", out)))
 
   # one group with both samples: median 20, range 10 to 30
   rc$timepoint <- 3
-  out <- utils::capture.output(invisible(plot_metagene(rc, color_by = "timepoint")))
+  out <- msg_lines(invisible(plot_metagene(rc, color_by = "timepoint")))
   expect_true(any(grepl("3 +site +20 +10 +30", out)))
 })

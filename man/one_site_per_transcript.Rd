@@ -8,7 +8,7 @@ one_site_per_transcript(
   sites_tx,
   annot,
   regions = "CDS",
-  cds_margin = 15,
+  cds_margin = 45,
   seed = 1
 )
 }

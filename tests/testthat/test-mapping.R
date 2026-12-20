@@ -53,8 +53,8 @@ test_that("the mapping report has the numbers of the toy data", {
 })
 
 test_that("verbose prints the table, and verbose = FALSE prints nothing", {
-  expect_output(map_to_transcripts(toy_counts, map_annot), "Mapping report")
-  expect_output(map_to_transcripts(toy_counts, map_annot), "mapped_pct")
+  expect_says(map_to_transcripts(toy_counts, map_annot), "Mapping report")
+  expect_says(map_to_transcripts(toy_counts, map_annot), "mapped_pct")
   expect_silent(map_to_transcripts(toy_counts, map_annot, verbose = FALSE))
 })
 

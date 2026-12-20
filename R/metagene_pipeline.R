@@ -77,32 +77,32 @@ metagene_pipeline <- function(counts, annot, readlengths, samples = NULL,
   }
 
   # 1. 5' ends -> transcript coordinates (skipped if the tables are already mapped)
-  cat("##### Step 1/5: mapping 5' ends to transcripts #####\n")
+  say("##### Step 1/5: mapping 5' ends to transcripts #####\n")
   if (all(c("transcript_id", "tx_pos") %in% colnames(counts[[1]]))) {
-    cat("The tables are already mapped, skipping\n")
+    say("The tables are already mapped, skipping\n")
     mapped <- counts
   } else {
     mapped <- map_to_transcripts(counts, annot)
   }
 
   # 2. profiles around the codons, for all the read lengths you gave
-  cat("##### Step 2/5: signal profiles #####\n")
+  say("##### Step 2/5: signal profiles #####\n")
   signal_df <- build_signal_df_tx(mapped, annot, readlengths = readlengths,
                                   features = features, upstream = upstream,
                                   downstream = downstream, min_nonzero = min_nonzero, threshold = threshold,
                                   common_set = common_set, samples = samples)
 
   # 3. P-site offsets (the samples vote; shared, per group or per sample)
-  cat("##### Step 3/5: P-site offsets #####\n")
+  say("##### Step 3/5: P-site offsets #####\n")
   offsets <- find_psite_offsets(signal_df, offset_by = offset_by)
 
   # 4. periodicity: in which frame of the CDS do the P-sites fall?
-  cat("##### Step 4/5: periodicity in the CDS #####\n")
+  say("##### Step 4/5: periodicity in the CDS #####\n")
   frames <- psite_frames(mapped, annot, offsets, skip_codons = skip_codons,
                          samples = samples)
 
   # 5. suggestion, your choice of read lengths, and the correction
-  cat("##### Step 5/5: read lengths and correction #####\n")
+  say("##### Step 5/5: read lengths and correction #####\n")
   suggested <- select_readlengths(offsets, frames, min_agree = min_agree, min_frame0 = min_frame0)
 
   if (select) {
@@ -113,10 +113,10 @@ metagene_pipeline <- function(counts, annot, readlengths, samples = NULL,
     }
   } else {
     use_rl <- intersect(readlengths, offsets$readlength)
-    cat("Using the read lengths you chose:", paste(use_rl, collapse = ", "), "\n")
+    say("Using the read lengths you chose:", paste(use_rl, collapse = ", "), "\n")
     weak <- setdiff(use_rl, suggested)
     if (length(weak) > 0) {
-      cat("Note: read length(s)", paste(weak, collapse = ", "),
+      say("Note: read length(s)", paste(weak, collapse = ", "),
           "did not pass the checks above. Leave them out of `readlengths` if you do not want them.\n")
     }
   }
@@ -132,6 +132,6 @@ metagene_pipeline <- function(counts, annot, readlengths, samples = NULL,
                  suggested = suggested)
   if (keep_mapped) result$mapped <- mapped
 
-  cat("Done.\n")
+  say("Done.\n")
   result
 }

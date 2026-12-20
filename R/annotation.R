@@ -101,8 +101,8 @@ build_transcript_table <- function(annotation) {
 
   # 5. sanity check: start codon to end of stop codon must be a multiple of 3
   in_frame <- tx_info$cds_len > 0 & tx_info$cds_len %% 3 == 0
-  cat("Transcripts with exons, start codon and stop codon:", nrow(tx_info), "\n")
-  cat("Dropped", sum(!in_frame), "whose ORF length is not a multiple of 3\n")
+  say("Transcripts with exons, start codon and stop codon:", nrow(tx_info), "\n")
+  say("Dropped", sum(!in_frame), "whose ORF length is not a multiple of 3\n")
   tx_info <- tx_info[in_frame, ]
   rownames(tx_info) <- NULL
 
@@ -145,7 +145,7 @@ select_transcripts <- function(tx_info, prefer = NULL,
   # the first transcript of every gene is the chosen one
   chosen <- tx_info[!duplicated(tx_info$gene_id), ]
 
-  cat("Selected", nrow(chosen), "transcripts, one per gene:",
+  say("Selected", nrow(chosen), "transcripts, one per gene:",
       sum(chosen$preferred), "from the preferred set,",
       sum(!chosen$preferred), "by the fallback rule (", fallback, ")\n")
 

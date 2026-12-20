@@ -12,7 +12,7 @@ sp_samples <- data.frame(sample_name = "s1", tissue = "K", stringsAsFactors = FA
 
 run_sp <- function(cds_margin = 3, ...) {
   out <- NULL
-  invisible(utils::capture.output(
+  invisible(msg_lines(
     out <- site_profiles(sp_mapped, sp_sites, sp_annot, sp_offsets, readlengths = 27,
                          samples = sp_samples, set = "m6A", upstream = 3, downstream = 3,
                          cds_margin = cds_margin, per_site = 5, ...)
@@ -60,7 +60,7 @@ test_that("sites in genomic coordinates are mapped inside the wrapper", {
                               strand = "+", stringsAsFactors = FALSE)
 
   out_g <- NULL
-  invisible(utils::capture.output(
+  invisible(msg_lines(
     out_g <- site_profiles(sp_mapped, sites_genomic, full_annot, sp_offsets, readlengths = 27,
                            samples = sp_samples, set = "m6A", upstream = 3, downstream = 3,
                            cds_margin = 3, per_site = 5)
@@ -72,7 +72,7 @@ test_that("sites in genomic coordinates are mapped inside the wrapper", {
   expect_equal(out_g$corrected, run_sp()$corrected)
 
   # the message says when the sites were already mapped
-  expect_output(
+  expect_says(
     site_profiles(sp_mapped, sp_sites, sp_annot, sp_offsets, readlengths = 27,
                   samples = sp_samples, set = "m6A", upstream = 3, downstream = 3,
                   cds_margin = 3, per_site = 5),

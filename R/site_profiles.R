@@ -51,12 +51,12 @@ site_profiles <- function(mapped, sites, annot, offsets, readlengths, samples = 
   }
 
   # 1. the sites that are used, and their controls (made from exactly these sites)
-  cat("##### Step 1/4: sites and controls #####\n")
+  say("##### Step 1/4: sites and controls #####\n")
 
   # sites in genomic coordinates are mapped to the transcripts here; a table from
   # map_sites_to_transcripts() is used as it is
   if (is.data.frame(sites) && all(c("transcript_id", "tx_pos") %in% colnames(sites))) {
-    cat("The sites are already mapped to transcripts\n")
+    say("The sites are already mapped to transcripts\n")
     sites_tx <- sites
   } else {
     check_annot(annot, c("exons_tx", "tx_info"))
@@ -74,13 +74,13 @@ site_profiles <- function(mapped, sites, annot, offsets, readlengths, samples = 
                              margin = cds_margin, seed = seed)
 
   # 2. + 3. profiles around the sites and around the controls (already filtered, so no filter here)
-  cat("##### Step 2/4: profiles around the sites #####\n")
+  say("##### Step 2/4: profiles around the sites #####\n")
   sig_sites <- build_signal_df_sites(mapped, sites_use, annot, readlengths = readlengths,
                                      upstream = upstream, downstream = downstream,
                                      min_nonzero = min_nonzero, feature = feature, set = set,
                                      regions = NULL, cds_margin = 0, align = align,
                                      pool_by = pool_by, samples = samples, verbose = verbose)
-  cat("##### Step 3/4: profiles around the controls #####\n")
+  say("##### Step 3/4: profiles around the controls #####\n")
   sig_ctrl  <- build_signal_df_sites(mapped, ctrl, annot, readlengths = readlengths,
                                      upstream = upstream, downstream = downstream,
                                      min_nonzero = min_nonzero, feature = feature, set = "control",
@@ -89,13 +89,13 @@ site_profiles <- function(mapped, sites, annot, offsets, readlengths, samples = 
   signal <- rbind(sig_sites, sig_ctrl)
 
   # 4. P-site correction of both sets with the same offsets
-  cat("##### Step 4/4: P-site correction #####\n")
+  say("##### Step 4/4: P-site correction #####\n")
   offsets_use <- offsets[offsets$readlength %in% readlengths, ]
   corrected   <- apply_psite_correction(signal, offsets_use, trim_edges = trim_edges)
   corrected   <- corrected[!is.na(corrected$position_corrected), ]
   rownames(corrected) <- NULL
 
-  cat("Done.\n")
+  say("Done.\n")
   list(corrected = corrected, signal = signal, sites = sites_use, controls = ctrl,
        readlengths = readlengths)
 }

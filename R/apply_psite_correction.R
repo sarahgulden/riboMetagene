@@ -43,7 +43,7 @@ apply_psite_correction <- function(signal_df, offsets, trim_edges = TRUE) {
       if (lo > hi) warning("No corrected position of '", feat, "' is covered by all samples ",
                            "and read lengths", call. = FALSE)
       keep[is_f] <- pos >= lo & pos <= hi
-      cat("Kept corrected positions ", lo, " to ", hi, " for ", feat,
+      say("Kept corrected positions ", lo, " to ", hi, " for ", feat,
           " (covered by all samples and read lengths)\n", sep = "")
     }
     corrected <- corrected[keep, ]

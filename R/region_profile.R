@@ -40,7 +40,7 @@
 region_profile <- function(mapped, annot, offsets, mapped_rna = NULL, samples = NULL,
                            view = c("metagene", "transcript"), transcripts = NULL,
                            pool_by = NULL, pair_col = "rna_sample",
-                           bins = c(utr5 = 10, cds = 50, utr3 = 10),
+                           bins = c(utr5 = 10, cds = 50, utr3 = 30),
                            min_cds_counts = 10, cores = 1, verbose = TRUE) {
 
   view <- match.arg(view)

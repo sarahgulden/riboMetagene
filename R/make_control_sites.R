@@ -17,7 +17,7 @@
 #'   site), transcript_id, tx_pos, cds_pos, region and frame
 #' @export
 make_control_sites <- function(sites_tx, annot, per_site = 10, min_shift = 30,
-                               max_shift = 300, margin = 25, seed = 1) {
+                               max_shift = 300, margin = 45, seed = 1) {
 
   check_annot(annot, "tx_info")
   tx_info <- annot$tx_info
@@ -62,7 +62,7 @@ make_control_sites <- function(sites_tx, annot, per_site = 10, min_shift = 30,
   ctrl <- ctrl[, c("site_id", "site_of", "transcript_id", "tx_pos", "cds_pos", "region", "frame")]
   rownames(ctrl) <- NULL
 
-  cat("Made ", nrow(ctrl), " control sites for ", length(unique(ctrl$site_of)), " of ",
+  say("Made ", nrow(ctrl), " control sites for ", length(unique(ctrl$site_of)), " of ",
       nrow(cds), " CDS sites (same frame, ", min_shift, " to ", max_shift, " nt away)\n", sep = "")
   ctrl
 }

@@ -34,7 +34,7 @@ test_that("peak_vote_table accepts several offset_by columns", {
 
 test_that("peak_vote_table agrees with find_psite_offsets", {
   tab <- peak_vote_table(sig, offset_by = "tissue")
-  off <- suppressWarnings(capture.output(
+  off <- suppressWarnings(msg_lines(
     res <- find_psite_offsets(sig, offset_by = "tissue")))
   win <- tab[tab$winner, ]
   expect_equal(win$position[order(win$tissue)], res$peak_position[order(res$tissue)])

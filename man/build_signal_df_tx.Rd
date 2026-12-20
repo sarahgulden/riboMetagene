@@ -9,8 +9,8 @@ build_signal_df_tx(
   annot,
   readlengths,
   features = c("start", "stop"),
-  upstream = 25,
-  downstream = 25,
+  upstream = c(start = 25, stop = 50),
+  downstream = c(start = 25, stop = 10),
   min_nonzero = 3,
   threshold = NULL,
   common_set = FALSE,
@@ -47,8 +47,8 @@ so start and stop profiles come from the same genes}
 \item{samples}{Optional data frame with sample_name plus experiment columns to add}
 
 \item{verbose}{If TRUE (default), prints for every feature how many transcripts have a
-complete window (and why the others do not), a progress bar over the samples, and a
-table of the sites kept per sample and read length}
+complete window (and why the others do not), a progress bar over the samples, and one
+table per feature (start codon, stop codon) of the sites kept per sample and read length}
 }
 \value{
 A data.frame: sample_name, feature, readlength, position, signal (mean of the

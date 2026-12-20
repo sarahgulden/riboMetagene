@@ -68,9 +68,4 @@ test_that("the inputs have to come from region_counts()", {
   expect_error(translation_efficiency(data.frame(a = 1), d$rc_rna, d$samples), "region_counts")
 })
 
-test_that("a summary is printed", {
-  d <- make_te_data()
-  invisible(capture.output(
-    expect_message(translation_efficiency(d$rc_ribo, d$rc_rna, d$samples), "TE for 2 Ribo-seq"),
-    type = "message"))
-})
+

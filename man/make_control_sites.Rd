@@ -10,7 +10,7 @@ make_control_sites(
   per_site = 10,
   min_shift = 30,
   max_shift = 300,
-  margin = 25,
+  margin = 45,
   seed = 1
 )
 }

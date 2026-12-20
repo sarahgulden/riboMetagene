@@ -19,7 +19,7 @@ win_sites <- data.frame(site_id = c("a", "b", "c", "d", "e"),
 
 run_sites <- function(...) {
   out <- NULL
-  invisible(utils::capture.output(
+  invisible(msg_lines(
     out <- build_signal_df_sites(win_mapped, win_sites, win_annot, readlengths = 27,
                                  upstream = 3, downstream = 3, ...)
   ))
@@ -36,7 +36,7 @@ test_that("a 5' end that lies in two windows counts in both", {
 })
 
 test_that("the summary table says how many sites have a window and how many are kept", {
-  out <- utils::capture.output(
+  out <- msg_lines(
     build_signal_df_sites(win_mapped, win_sites, win_annot, readlengths = 27,
                           upstream = 3, downstream = 3, set = "m6A")
   )
@@ -45,7 +45,7 @@ test_that("the summary table says how many sites have a window and how many are 
   expect_true(any(grepl("s1 +2", out)))      # sample s1 keeps 2 sites at read length 27
 
   # verbose = FALSE prints only the first message
-  out2 <- utils::capture.output(
+  out2 <- msg_lines(
     build_signal_df_sites(win_mapped, win_sites, win_annot, readlengths = 27,
                           upstream = 3, downstream = 3, set = "m6A", verbose = FALSE)
   )
@@ -59,7 +59,7 @@ test_that("missing columns give an error", {
 
 test_that("regions selects the sites, by default only the CDS", {
   # default: site e (3' UTR) is not used
-  expect_output(build_signal_df_sites(win_mapped, win_sites, win_annot, readlengths = 27,
+  expect_says(build_signal_df_sites(win_mapped, win_sites, win_annot, readlengths = 27,
                                       upstream = 3, downstream = 3),
                 "4 of 5 sites are in CDS")
 
@@ -86,7 +86,7 @@ test_that("sites in the CDS need a margin, and the sites per transcript are repo
   m_sites <- data.frame(site_id = c("a", "b"), transcript_id = "t1", tx_pos = c(11L, 13L),
                         region = "CDS", cds_pos = c(1L, 3L), stringsAsFactors = FALSE)
   out <- NULL
-  txt <- utils::capture.output(
+  txt <- msg_lines(
     out <- build_signal_df_sites(win_mapped, m_sites, win_annot, readlengths = 27,
                                  upstream = 3, downstream = 3, cds_margin = 1)
   )
@@ -95,7 +95,7 @@ test_that("sites in the CDS need a margin, and the sites per transcript are repo
   expect_equal(out$raw_count, c(0, 2, 0, 0, 3, 0, 7))
 
   # no margin: both sites are used
-  invisible(utils::capture.output(
+  invisible(msg_lines(
     out0 <- build_signal_df_sites(win_mapped, m_sites, win_annot, readlengths = 27,
                                   upstream = 3, downstream = 3, cds_margin = 0)
   ))
@@ -103,7 +103,7 @@ test_that("sites in the CDS need a margin, and the sites per transcript are repo
 })
 
 test_that("the number of sites and transcripts is reported", {
-  txt <- utils::capture.output(
+  txt <- msg_lines(
     res <- build_signal_df_sites(win_mapped, win_sites, win_annot, readlengths = 27,
                                  upstream = 3, downstream = 3)
   )
@@ -124,12 +124,12 @@ pool_samples <- data.frame(sample_name = c("p1", "p2"), tissue = "K", stringsAsF
 test_that("pool_by adds up the samples before the filter", {
   # alone, neither sample has reads at 3 positions
   expect_error(
-    utils::capture.output(
+    msg_lines(
       build_signal_df_sites(pool_mapped, pool_sites, win_annot, readlengths = 27,
                             upstream = 3, downstream = 3)),
     "No profile could be built")
 
-  txt <- utils::capture.output(
+  txt <- msg_lines(
     pooled <- build_signal_df_sites(pool_mapped, pool_sites, win_annot, readlengths = 27,
                                     upstream = 3, downstream = 3,
                                     pool_by = "tissue", samples = pool_samples)
@@ -143,10 +143,10 @@ test_that("pool_by adds up the samples before the filter", {
 test_that("pooling identical samples does not change the normalized profile", {
   same     <- list(s1 = win_mapped$s1, s2 = win_mapped$s1)
   same_smp <- data.frame(sample_name = c("s1", "s2"), tissue = "K", stringsAsFactors = FALSE)
-  invisible(utils::capture.output(
+  invisible(msg_lines(
     one  <- build_signal_df_sites(win_mapped, win_sites, win_annot, readlengths = 27,
                                   upstream = 3, downstream = 3)))
-  invisible(utils::capture.output(
+  invisible(msg_lines(
     pool <- build_signal_df_sites(same, win_sites, win_annot, readlengths = 27,
                                   upstream = 3, downstream = 3,
                                   pool_by = "tissue", samples = same_smp)))
@@ -169,7 +169,7 @@ test_that("align = codon puts position 0 on the first nucleotide of the codon", 
 
   # codon alignment: both sites have the window 8..16 (positions -3 to 5), the same as the
   # start codon profile
-  invisible(utils::capture.output(
+  invisible(msg_lines(
     res <- build_signal_df_sites(win_mapped, codon_sites, win_annot, readlengths = 27,
                                  upstream = 3, downstream = 3, cds_margin = 0, align = "codon")
   ))
@@ -178,7 +178,7 @@ test_that("align = codon puts position 0 on the first nucleotide of the codon", 
   expect_equal(res$raw_count, 2 * c(5, 1, 0, 2, 0, 0, 3, 0, 7))   # the reads of tx 8..16, twice
 
   # site alignment: b is centred on its own nucleotide (window 10..16, positions -3 to 3)
-  invisible(utils::capture.output(
+  invisible(msg_lines(
     res_site <- build_signal_df_sites(win_mapped, codon_sites[2, ], win_annot, readlengths = 27,
                                       upstream = 3, downstream = 3, cds_margin = 0, align = "site")
   ))

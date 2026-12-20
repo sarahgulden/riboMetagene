@@ -24,7 +24,7 @@
 #' @export
 plot_top_upstream_peaks <- function(signal_df, readlengths = NULL, offset_by = NULL,
                                     value = c("signal", "raw_count"), from = NULL,
-                                    tick_step = 2, ncol = NULL) {
+                                    tick_step = NULL, ncol = NULL) {
   value <- match.arg(value)
 
   absent <- setdiff(offset_by, names(signal_df))
@@ -67,6 +67,14 @@ plot_top_upstream_peaks <- function(signal_df, readlengths = NULL, offset_by = N
   winners$panel <- factor(panel_labels[match(winners$readlength, rls)], levels = panel_labels)
   winners$xint  <- winners$position
 
+  x_scale <- if (is.null(tick_step)) {
+    ggplot2::scale_x_continuous()                       # ggplot chooses the ticks
+  } else {
+    ggplot2::scale_x_continuous(
+      breaks       = function(x) seq(ceiling(x[1] / tick_step) * tick_step, floor(x[2]), by = tick_step),
+      minor_breaks = function(x) seq(ceiling(x[1]), floor(x[2]), by = 1))
+  }
+
   p <- ggplot2::ggplot(df, ggplot2::aes(x = position, y = y,
                                         group = sample_name, colour = group)) +
     ggplot2::geom_line(alpha = 0.6, linewidth = 0.4) +
@@ -74,9 +82,7 @@ plot_top_upstream_peaks <- function(signal_df, readlengths = NULL, offset_by = N
                         linetype = "dashed", inherit.aes = FALSE) +
     ggplot2::facet_wrap(~ panel, ncol = ncol) +
     # labelled ticks every tick_step nt, grid lines at every nucleotide
-    ggplot2::scale_x_continuous(
-      breaks       = function(x) seq(ceiling(x[1] / tick_step) * tick_step, floor(x[2]), by = tick_step),
-      minor_breaks = function(x) seq(ceiling(x[1]), floor(x[2]), by = 1)) +
+    x_scale +
     ggplot2::labs(x = "Position relative to start codon (nt)",
                   y = if (value == "signal") "Mean normalized signal" else "Raw read count",
                   colour = if (is.null(offset_by)) NULL else paste(offset_by, collapse = " | ")) +

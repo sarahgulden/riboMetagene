@@ -29,7 +29,7 @@
 #' @export
 plot_metagene <- function(corrected, features = NULL, readlengths = NULL,
                           color_by = NULL, facet_by = NULL,
-                          show_samples = FALSE, tick_step = 10, verbose = TRUE,
+                          show_samples = FALSE, tick_step = NULL, verbose = TRUE,
                           legend_key = c("line", "point"), xlab = NULL, value = c("signal", "raw_count")) {
 
   value <- match.arg(value)
@@ -61,8 +61,8 @@ plot_metagene <- function(corrected, features = NULL, readlengths = NULL,
       names(counts)[ncol(counts)] <- "n_samples"
       counts <- counts[do.call(order, counts[id_cols]), ]
     }
-    cat("Samples averaged per group:\n")
-    print(counts, row.names = FALSE)
+    say("Samples averaged per group:\n")
+    say_table(counts, row.names = FALSE)
     # profiles around codons or sites: how many sites stand behind a line?
     if ("n_sites" %in% colnames(d)) {
       by_cols <- unique(c("sample_name", "feature", id_cols))
@@ -76,8 +76,8 @@ plot_metagene <- function(corrected, features = NULL, readlengths = NULL,
       sites_tab[c("median_sites", "min_sites", "max_sites")] <-
         round(sites_tab[c("median_sites", "min_sites", "max_sites")])
       sites_tab <- sites_tab[do.call(order, sites_tab[grp]), ]
-      cat("Sites per profile (over the samples of a group):\n")
-      print(sites_tab, row.names = FALSE)
+      say("Sites per profile (over the samples of a group):\n")
+      say_table(sites_tab, row.names = FALSE)
     }
   }
 
@@ -127,13 +127,20 @@ plot_metagene <- function(corrected, features = NULL, readlengths = NULL,
     p <- p + ggplot2::geom_line(data = per_sample, ggplot2::aes(group = .data$sample_name),
                                 linewidth = 0.3, alpha = 0.35, show.legend = FALSE)
   }
+
+  x_scale <- if (is.null(tick_step)) {
+    ggplot2::scale_x_continuous()                       # ggplot chooses the ticks
+  } else {
+    ggplot2::scale_x_continuous(
+      breaks       = function(x) seq(ceiling(x[1] / tick_step) * tick_step, floor(x[2]), by = tick_step),
+      minor_breaks = function(x) seq(ceiling(x[1]), floor(x[2]), by = 1))
+  }
+
   p <- p +
     ggplot2::geom_line(linewidth = 0.9,
                        key_glyph = if (legend_key == "point") "point" else "path")  +
     ggplot2::geom_vline(xintercept = 0, linetype = "dotted") +
-    ggplot2::scale_x_continuous(
-      breaks       = function(x) seq(ceiling(x[1] / tick_step) * tick_step, floor(x[2]), by = tick_step),
-      minor_breaks = function(x) seq(ceiling(x[1] / 3) * 3, floor(x[2]), by = 3)) +
+    x_scale +
     ggplot2::facet_grid(stats::as.formula(paste(if (is.null(facet_by)) "." else paste(facet_by, collapse = " + "),
                                                 "~ feature")),
                         scales = "free_x", space = "free_x",

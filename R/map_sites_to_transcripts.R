@@ -56,7 +56,7 @@ map_sites_to_transcripts <- function(sites, annot) {
     stop("None of the chromosome names in 'sites' are in the annotation. ",
          "Do both use the same naming (e.g. 'chr1' vs '1')?", call. = FALSE)
   }
-  cat("Skipping", sum(!known), "sites on sequences that are not in the annotation\n")
+  say("Skipping", sum(!known), "sites on sequences that are not in the annotation\n")
   sites <- sites[known, , drop = FALSE]
 
   # 3. which exon contains each site? (strand-aware)
@@ -94,13 +94,13 @@ map_sites_to_transcripts <- function(sites, annot) {
   # 5. report where the sites went (a site in two transcripts is counted once)
   n_mapped <- length(unique(q))
   n_multi  <- length(unique(q[duplicated(q)]))
-  cat("Mapped ", n_mapped, " of ", total, " sites to the selected transcripts\n", sep = "")
-  cat("  ", nrow(sites) - n_mapped, " sites on known sequences lie outside the exons of the ",
+  say("Mapped ", n_mapped, " of ", total, " sites to the selected transcripts\n", sep = "")
+  say("  ", nrow(sites) - n_mapped, " sites on known sequences lie outside the exons of the ",
       "selected transcripts (introns, intergenic, other isoforms or genes, other strand)\n", sep = "")
   if (n_multi > 0) {
-    cat("  ", n_multi, " sites lie in more than one selected transcript and get one row for each\n", sep = "")
+    say("  ", n_multi, " sites lie in more than one selected transcript and get one row for each\n", sep = "")
   }
-  cat("  Regions of the mapped sites:",
+  say("  Regions of the mapped sites:",
       paste(names(table(out$region)), table(out$region), collapse = ", "), "\n")
   out
 }

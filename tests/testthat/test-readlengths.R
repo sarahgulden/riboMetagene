@@ -12,7 +12,7 @@ qc_b <- make_qc(c("26" = 10, "27" = 36, "28" = 5, "29" = 34, "30" = 15))
 
 suggest_quiet <- function(...) {
   out <- NULL
-  invisible(utils::capture.output(out <- suggest_readlengths(...)))
+  invisible(msg_lines(out <- suggest_readlengths(...)))
   out
 }
 
@@ -49,6 +49,6 @@ test_that("the old 'method' argument is gone", {
 })
 
 test_that("the message names the rule", {
-  expect_output(suggest_readlengths(qc_a, n = 2), "the 2 most common read lengths")
-  expect_output(suggest_readlengths(qc_a, cutoff = 0.9), "up to 90% of the reads")
+  expect_says(suggest_readlengths(qc_a, n = 2), "the 2 most common read lengths")
+  expect_says(suggest_readlengths(qc_a, cutoff = 0.9), "up to 90% of the reads")
 })

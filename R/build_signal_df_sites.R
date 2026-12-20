@@ -45,9 +45,9 @@
 #'   up in the profile), raw_count, plus experiment columns
 #' @export
 build_signal_df_sites <- function(mapped, sites_tx, annot, readlengths,
-                                  upstream = 25, downstream = 25,
+                                  upstream = 45, downstream = 20,
                                   min_nonzero = 3, feature = "site", set = "sites",
-                                  regions = "CDS", cds_margin = 25,
+                                  regions = "CDS", cds_margin = 45,
                                   align = c("site", "codon"), pool_by = NULL,
                                   samples = NULL, verbose = TRUE) {
 
@@ -111,10 +111,10 @@ build_signal_df_sites <- function(mapped, sites_tx, annot, readlengths,
   fits    <- !is.na(i) & sites_tx$anchor - upstream >= 1 &
     sites_tx$anchor + core - 1 + downstream <= tx_len
   s       <- sites_tx[fits, c("site_id", "transcript_id", "tx_pos", "anchor"), drop = FALSE]
-  cat(set, ": ", nrow(s), " of ", nrow(sites_tx), " sites have a complete window\n", sep = "")
+  say(set, ": ", nrow(s), " of ", nrow(sites_tx), " sites have a complete window\n", sep = "")
   if (nrow(s) == 0) stop("No site has a complete window", call. = FALSE)
   per_tx <- table(s$transcript_id)
-  cat(set, ": ", nrow(s), " sites in ", length(per_tx),
+  say(set, ": ", nrow(s), " sites in ", length(per_tx),
       " transcripts (most sites in one transcript: ", max(per_tx), ")\n", sep = "")
   s$win_start <- s$anchor - upstream
 
@@ -187,9 +187,9 @@ build_signal_df_sites <- function(mapped, sites_tx, annot, readlengths,
 
   # one summary table instead of one line per sample and read length
   if (verbose) {
-    cat(set, ": sites kept per ", if (is.null(pool_by)) "sample" else "group",
+    say(set, ": sites kept per ", if (is.null(pool_by)) "sample" else "group",
         " and read length (of ", nrow(s), ", reads at >= ", min_nonzero, " positions)\n", sep = "")
-    print(kept_tab)
+    say_table(kept_tab)
   }
 
   df <- do.call(rbind, all_rows)

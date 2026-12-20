@@ -9,7 +9,7 @@ one_sites <- data.frame(site_id = paste0("s", 1:5),
 
 pick_quiet <- function(...) {
   out <- NULL
-  invisible(utils::capture.output(out <- one_site_per_transcript(one_sites, one_annot, ...)))
+  invisible(msg_lines(out <- one_site_per_transcript(one_sites, one_annot, ...)))
   out
 }
 
@@ -27,6 +27,6 @@ test_that("the same seed gives the same sites", {
 })
 
 test_that("the message says how many sites were kept", {
-  expect_output(one_site_per_transcript(one_sites, one_annot),
+  expect_says(one_site_per_transcript(one_sites, one_annot),
                 "Kept one site for each of 2 transcripts \\(from 4 sites\\)")
 })

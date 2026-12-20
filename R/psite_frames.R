@@ -46,7 +46,7 @@ psite_frames <- function(mapped, annot, offsets, skip_codons = 5, samples = NULL
     keep    <- cds_pos > 3 * skip_codons & cds_pos <= tx_info$cds_len[r] - 3 - 3 * skip_codons
     tab     <- tab[keep, ]
     cds_pos <- cds_pos[keep]
-    if (nrow(tab) == 0) { cat("\n", name, ": no P-sites left, skipping\n", sep = ""); next }
+    if (nrow(tab) == 0) { say("\n", name, ": no P-sites left, skipping\n", sep = ""); next }
 
     # 4. frame of every P-site: 0 = first nucleotide of a codon
     frame <- factor((cds_pos - 1) %% 3, levels = 0:2)

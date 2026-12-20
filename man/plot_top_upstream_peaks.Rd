@@ -10,7 +10,7 @@ plot_top_upstream_peaks(
   offset_by = NULL,
   value = c("signal", "raw_count"),
   from = NULL,
-  tick_step = 2,
+  tick_step = NULL,
   ncol = NULL
 )
 }

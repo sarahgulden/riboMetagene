@@ -19,11 +19,11 @@ normalize_mat <- function(mat, threshold = 0.8, label = NULL, verbose = TRUE) {
 
   prefix <- if (!is.null(label)) paste0("[", label, "] ") else ""
   if (verbose) {
-    cat(prefix, "Kept", nrow(mat_filtered), "of", nrow(mat), "rows after filtering\n")
+    say(prefix, "Kept", nrow(mat_filtered), "of", nrow(mat), "rows after filtering\n")
   }
 
   if (is.null(nrow(mat_filtered)) || nrow(mat_filtered) == 0) {
-    if (verbose) cat(prefix, "No rows survived filtering - skipping\n")
+    if (verbose) say(prefix, "No rows survived filtering - skipping\n")
     return(NULL)
   }
 

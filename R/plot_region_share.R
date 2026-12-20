@@ -12,10 +12,12 @@
 #'   and RNA-seq of a pair have the same label), "tissue", "months" or c("tissue", "months")
 #' @param pair_col Column of samples with the RNA-seq sample name (default "rna_sample")
 #' @param regions Regions to show (default all three)
+#' @param ncol Number of panel columns (e.g. 2 for wider panels).
 #' @return A ggplot object, which can be extended with + ggplot2::...
 #' @export
 plot_region_share <- function(rc, rc_rna = NULL, samples = NULL, group_by = "sample_name",
-                              pair_col = "rna_sample", regions = c("5UTR", "CDS", "3UTR")) {
+                              pair_col = "rna_sample", regions = c("5UTR", "CDS", "3UTR"),
+                              ncol = 2) {
 
   if (!is.null(rc_rna) && is.null(samples)) {
     stop("'rc_rna' needs 'samples' (with the column '", pair_col,
@@ -67,7 +69,7 @@ plot_region_share <- function(rc, rc_rna = NULL, samples = NULL, group_by = "sam
     ggplot2::theme_bw() +
     ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 45, hjust = 1))
   if (length(unique(agg$assay)) > 1) {
-    p <- p + ggplot2::facet_wrap(~ assay, ncol = 1, scales = "free_x")
+    p <- p + ggplot2::facet_wrap(~ assay, ncol = ncol, scales = "free_x")
   }
   p
 }

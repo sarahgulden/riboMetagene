@@ -8,7 +8,7 @@ toy <- rbind(make_signal("A1", "p1", -3), make_signal("A2", "p1", -3), make_sign
              make_signal("B1", "p2", -4), make_signal("B2", "p2", -4))
 
 # run a function and throw away what it prints
-quiet <- function(expr) { out <- NULL; utils::capture.output(out <- expr); out }
+quiet <- function(expr) { out <- NULL; msg_lines(out <- expr); out }
 
 test_that("by default all samples share one offset per read length (the most common peak)", {
   off <- quiet(find_psite_offsets(toy))

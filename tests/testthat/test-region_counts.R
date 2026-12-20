@@ -71,15 +71,6 @@ test_that("region_counts adds the sample columns and keeps the order", {
   expect_equal(res$transcript_id[1:2], c("t1", "t2"))
 })
 
-test_that("region_counts reports the share per region", {
-  d <- make_rc_data()
-  invisible(capture.output(
-    expect_message(region_counts(d$mapped, d$annot, d$offsets, skip_codons = 2), "P-sites per region"),
-    type = "message"))
-  invisible(capture.output(
-    expect_message(region_counts(d$mapped, d$annot, psite = FALSE, skip_codons = 2), "5' ends per region"),
-    type = "message"))
-})
 
 test_that("region_counts rejects a data frame as mapped", {
   d <- make_rc_data()

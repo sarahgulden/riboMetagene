@@ -20,7 +20,7 @@ toy_sites <- data.frame(
 
 map_sites_quiet <- function(...) {
   out <- NULL
-  invisible(utils::capture.output(out <- map_sites_to_transcripts(...)))
+  invisible(msg_lines(out <- map_sites_to_transcripts(...)))
   out
 }
 
@@ -41,8 +41,8 @@ test_that("wrong strand and unknown sequences are not mapped, other columns are 
 })
 
 test_that("the messages say how many sites were mapped", {
-  expect_output(map_sites_to_transcripts(toy_sites, site_annot), "Skipping 1 sites")
-  expect_output(map_sites_to_transcripts(toy_sites, site_annot), "Mapped 5 of 7 sites")
+  expect_says(map_sites_to_transcripts(toy_sites, site_annot), "Skipping 1 sites")
+  expect_says(map_sites_to_transcripts(toy_sites, site_annot), "Mapped 5 of 7 sites")
 })
 
 test_that("region, position in the CDS and frame are added", {
@@ -63,7 +63,7 @@ test_that("a site in two selected transcripts gets one row for each", {
   )
   res <- map_sites_quiet(toy_sites, dup_annot)
   expect_equal(sum(res$site_id == "s2"), 2)
-  expect_output(map_sites_to_transcripts(toy_sites, dup_annot), "more than one selected transcript")
+  expect_says(map_sites_to_transcripts(toy_sites, dup_annot), "more than one selected transcript")
 })
 
 test_that("a GRanges can be used as input", {

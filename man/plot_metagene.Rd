@@ -11,7 +11,7 @@ plot_metagene(
   color_by = NULL,
   facet_by = NULL,
   show_samples = FALSE,
-  tick_step = 10,
+  tick_step = NULL,
   verbose = TRUE,
   legend_key = c("line", "point"),
   xlab = NULL,
