@@ -62,7 +62,7 @@ psite_frames <- function(mapped, annot, offsets, skip_codons = 5, samples = NULL
       n           = as.numeric(n),
       stringsAsFactors = FALSE
     )
-    res$fraction <- res$n / ave(res$n, res$readlength, FUN = sum)
+    res$fraction <- res$n / stats::ave(res$n, res$readlength, FUN = sum)
     all_rows[[name]] <- res
   }
 

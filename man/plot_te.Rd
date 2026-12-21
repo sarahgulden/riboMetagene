@@ -14,7 +14,7 @@ plot_te(
 )
 }
 \arguments{
-\item{te}{The table from translation_efficiency()}
+\item{te}{The table from translation_efficiency(), optionally with the additional column gene_name.}
 
 \item{x}{Column of te for the x axis (box) or for the panels (scatter), default
 "sample_name"; a column such as "label" or "months" is easier to read. For the scatter
@@ -22,7 +22,9 @@ plot several columns are possible, for example c("tissue", "months").}
 
 \item{color_by}{Optional column of te for the colour, for example "tissue" (box only)}
 
-\item{transcript}{these transcripts are marked and labelled, together with every transcript that has a name in a column gene_name of 'te'}
+\item{transcript}{Optional transcript ID(s). Box type: the gene view of these transcripts.
+Scatter type: these transcripts are marked and labelled, together with every transcript
+that has a name in a column \code{gene_name} of 'te' (the name is used as the label).}
 
 \item{type}{"box" (default) or "scatter"}
 

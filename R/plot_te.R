@@ -19,12 +19,14 @@
 #'   of a time point), the cpm of each transcript are averaged over the samples in which it
 #'   has a TE.
 #'
-#' @param te The table from translation_efficiency()
+#' @param te The table from translation_efficiency(), optionally with the additional column gene_name.
 #' @param x Column of te for the x axis (box) or for the panels (scatter), default
 #'   "sample_name"; a column such as "label" or "months" is easier to read. For the scatter
 #'   plot several columns are possible, for example c("tissue", "months").
 #' @param color_by Optional column of te for the colour, for example "tissue" (box only)
-#' @param transcript these transcripts are marked and labelled, together with every transcript that has a name in a column gene_name of 'te'
+#' @param transcript Optional transcript ID(s). Box type: the gene view of these transcripts.
+#'   Scatter type: these transcripts are marked and labelled, together with every transcript
+#'   that has a name in a column `gene_name` of 'te' (the name is used as the label).
 #' @param type "box" (default) or "scatter"
 #' @param fold Scatter plot: fold change relative to the median TE that counts as higher or
 #'   lower (default 2)
@@ -166,5 +168,50 @@ plot_te_scatter <- function(te, x, fold, transcript) {
                            size = 2.8, vjust = -0.8, check_overlap = TRUE)
     }
   }
+  p
+}
+
+# Gene view: Ribo-seq cpm, RNA-seq cpm and log2 TE of single transcripts per sample
+plot_te_transcript <- function(te, transcript, x, color_by) {
+
+  need <- c("transcript_id", "ribo_cpm", "rna_cpm", "log2_te", x, color_by)
+  miss <- setdiff(need, colnames(te))
+  if (length(miss) > 0) {
+    stop("'te' has to be the table from translation_efficiency(). Missing column(s): ",
+         paste(miss, collapse = ", "), call. = FALSE)
+  }
+  absent <- setdiff(transcript, te$transcript_id)
+  if (length(absent) == length(transcript)) {
+    stop("None of the transcripts is in 'te': ", paste(absent, collapse = ", "), call. = FALSE)
+  }
+  if (length(absent) > 0) {
+    warning("Not in 'te': ", paste(absent, collapse = ", "), call. = FALSE)
+  }
+  d <- te[te$transcript_id %in% transcript, ]
+  d$name <- tx_names(te, d$transcript_id)          # panel title: gene name or transcript ID
+
+  # long table: one row per sample, transcript and measure (the three panels)
+  lv   <- c("Ribo-seq (cpm)", "RNA-seq (cpm)", "log2 TE")
+  base <- d[, unique(c("name", x, color_by)), drop = FALSE]
+  long <- rbind(cbind(base, measure = lv[1], value = d$ribo_cpm),
+                cbind(base, measure = lv[2], value = d$rna_cpm),
+                cbind(base, measure = lv[3], value = d$log2_te))
+  long$measure <- factor(long$measure, levels = lv)
+  shown        <- intersect(transcript, d$transcript_id)       # keep the order the user gave
+  long$name    <- factor(long$name, levels = unique(tx_names(te, shown)))
+
+  zero <- data.frame(measure = factor(lv[3], levels = lv), yintercept = 0)   # TE of 1
+
+  p <- ggplot2::ggplot(long, ggplot2::aes(x = .data[[x]], y = .data$value)) +
+    ggplot2::geom_hline(data = zero, ggplot2::aes(yintercept = .data$yintercept),
+                        linetype = "dashed", colour = "grey50", inherit.aes = FALSE) +
+    ggplot2::geom_point(size = 2, na.rm = TRUE,
+                        position = ggplot2::position_jitter(width = 0.1, height = 0)) +
+    ggplot2::facet_grid(measure ~ name, scales = "free_y") +
+    ggplot2::labs(x = NULL, y = NULL) +
+    ggplot2::theme_bw() +
+    ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 45, hjust = 1))
+
+  if (!is.null(color_by)) p <- p + ggplot2::aes(colour = .data[[color_by]])
   p
 }

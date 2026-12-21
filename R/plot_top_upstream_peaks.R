@@ -75,10 +75,10 @@ plot_top_upstream_peaks <- function(signal_df, readlengths = NULL, offset_by = N
       minor_breaks = function(x) seq(ceiling(x[1]), floor(x[2]), by = 1))
   }
 
-  p <- ggplot2::ggplot(df, ggplot2::aes(x = position, y = y,
-                                        group = sample_name, colour = group)) +
+  p <- ggplot2::ggplot(df, ggplot2::aes(x = .data$position, y = .data$y,
+                                        group = .data$sample_name, colour = .data$group)) +
     ggplot2::geom_line(alpha = 0.6, linewidth = 0.4) +
-    ggplot2::geom_vline(data = winners, ggplot2::aes(xintercept = xint, colour = group),
+    ggplot2::geom_vline(data = winners, ggplot2::aes(xintercept = .data$xint, colour = .data$group),
                         linetype = "dashed", inherit.aes = FALSE) +
     ggplot2::facet_wrap(~ panel, ncol = ncol) +
     # labelled ticks every tick_step nt, grid lines at every nucleotide

@@ -44,7 +44,7 @@ peak_vote_table <- function(signal_df, readlengths = NULL, offset_by = NULL,
   names(votes)[names(votes) == "Freq"] <- "n_samples"
 
   # share of the samples in the same read length and group
-  total <- ave(votes$n_samples, votes$readlength, votes$grp, FUN = sum)
+  total <- stats::ave(votes$n_samples, votes$readlength, votes$grp, FUN = sum)
   votes$share <- round(100 * votes$n_samples / total, 1)
 
   # most votes first; equal votes -> more negative position first

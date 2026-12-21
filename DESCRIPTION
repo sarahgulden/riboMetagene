@@ -5,8 +5,7 @@ Authors@R:
     person("Sarah", "Gulden", , "sarah-gulden@gmx.de", role = c("aut", "cre"))
 Description: Functions for calculating read length distributions,
     P-site calibration and metagene profiles from Ribo-seq data.
-License: `use_mit_license()`, `use_gpl3_license()` or friends to pick a
-    license
+License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Imports: 

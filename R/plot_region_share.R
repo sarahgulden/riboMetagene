@@ -57,8 +57,8 @@ plot_region_share <- function(rc, rc_rna = NULL, samples = NULL, group_by = "sam
 
   # 2) add up the counts per group, assay and region, then the share in %
   d$group <- group_factor(d, group_by)
-  agg <- aggregate(n ~ group + assay + region, data = d, FUN = sum)
-  agg$share  <- 100 * agg$n / ave(agg$n, agg$group, agg$assay, FUN = sum)
+  agg <- stats::aggregate(n ~ group + assay + region, data = d, FUN = sum)
+  agg$share  <- 100 * agg$n / stats::ave(agg$n, agg$group, agg$assay, FUN = sum)
   agg$region <- factor(agg$region, levels = regions)
 
   colours <- c("5UTR" = "orchid3", "CDS" = "lightblue", "3UTR" = "#009E73")

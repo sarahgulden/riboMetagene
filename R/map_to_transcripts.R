@@ -30,7 +30,7 @@ map_to_transcripts <- function(counts, annot, strand = c("same", "reverse"), ver
 
   # 2. for every exon: nucleotides of its transcript that come before it
   #    (cumulative exon width within the transcript, minus the exon's own width)
-  tx_offset <- as.integer(ave(BiocGenerics::width(ex), names(ex),
+  tx_offset <- as.integer(stats::ave(BiocGenerics::width(ex), names(ex),
                               FUN = function(w) cumsum(w) - w))
 
   # a single table is handled like a list with one sample, and returned as a table
