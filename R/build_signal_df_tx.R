@@ -191,6 +191,7 @@ build_signal_df_tx <- function(mapped, annot, readlengths,
     say("\nSites kept per sample and read length (", rule, ")\n", sep = "")
     for (feat in names(sites)) {
       m <- kept_tab[[feat]]
+      rownames(m) <- shorten_names(rownames(m))
       names(dimnames(m)) <- c("sample", "read length")     # labels the rows and the columns
       say("\n", if (feat == "start") "Start codon" else "Stop codon",
           " (", n_window[[feat]], " transcripts with a complete window)\n", sep = "")

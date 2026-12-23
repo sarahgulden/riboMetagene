@@ -36,8 +36,8 @@
 #' @export
 site_profiles <- function(mapped, sites, annot, offsets, readlengths, samples = NULL,
                           set = "sites", feature = "site",
-                          upstream = 25, downstream = 25, min_nonzero = 3,
-                          cds_margin = 25, align = c("site", "codon"),
+                          upstream = 45, downstream = 20, min_nonzero = 3,
+                          cds_margin = 45, align = c("site", "codon"),
                           one_per_transcript = FALSE, per_site = 20,
                           pool_by = NULL, trim_edges = TRUE, seed = 1, verbose = TRUE) {
 
