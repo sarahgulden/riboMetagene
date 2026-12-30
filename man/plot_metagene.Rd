@@ -27,7 +27,7 @@ Needs the experiment columns used in color_by and facet_by.}
 \item{readlengths}{Only use these read lengths. NULL = all in \code{corrected}}
 
 \item{color_by}{Column whose values are drawn in different colours (e.g. "timepoint").
-Numbers are sorted as numbers. NULL = one group}
+Numbers are sorted as numbers, factors keep their order. NULL = one group}
 
 \item{facet_by}{Column(s) that split the panels into rows (e.g. "tissue"). "readlength"
 shows the read lengths separately instead of averaging them}

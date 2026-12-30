@@ -30,11 +30,14 @@ plot_readlength_line <- function(qc, color_by = "sample_name", highlight = NULL,
     qc <- qc[qc$readlength >= length_range[1] & qc$readlength <= length_range[2], ]
   }
 
+  # colour groups: numbers are sorted as numbers, factors keep their order
+  qc$group <- group_factor(qc, color_by)
+
   # one x-axis tick every 2 nt
   rl <- range(qc$readlength)
 
   p <- ggplot2::ggplot(qc, ggplot2::aes(x = .data$readlength, y = .data$pct,
-                                        colour = .data[[color_by]],
+                                        colour = .data$group,
                                         group = .data$sample_name)) +
     ggplot2::geom_line(linewidth = 0.8) +
     ggplot2::scale_x_continuous(breaks = seq(rl[1], rl[2], by = 2)) +

@@ -24,12 +24,13 @@ plot_peak_votes <- function(votes, ncol = 2, tick_step = NULL) {
   # the columns that are not in the fixed set are the offset_by columns
   group_cols <- setdiff(colnames(votes), base)
   d <- votes
-  d$group <- if (length(group_cols) == 0) "all samples" else do.call(paste, c(d[group_cols], sep = " | "))
+  d$group <- group_factor(d, group_cols)
 
   # panel titles: read length and the winning offset (of every group)
   rls <- sort(unique(d$readlength))
   panel_labels <- vapply(rls, function(rl) {
     w <- d[d$readlength == rl & d$winner, ]
+    w <- w[order(w$group), ]                            # same order as in the legend
     if (length(group_cols) == 0) {
       paste0(rl, " nt (offset ", w$position[1], ")")
     } else {
@@ -57,7 +58,7 @@ plot_peak_votes <- function(votes, ncol = 2, tick_step = NULL) {
                          colour = "grey20", position = dodge) +
       ggplot2::scale_colour_manual(values = c(winner = "black"), na.value = NA, name = NULL,
                                    breaks = "winner") +
-      ggplot2::labs(fill = paste(group_cols, collapse = " | "))
+      ggplot2::labs(fill = paste(group_cols, collapse = "_"))
   }
 
   x_scale <- if (is.null(tick_step)) {

@@ -40,11 +40,9 @@ plot_top_upstream_peaks <- function(signal_df, readlengths = NULL, offset_by = N
   winners <- tab[tab$winner, ]
   rls     <- sort(unique(winners$readlength))
 
-  # group label of every row (one colour per group)
-  group_of <- function(d) {
-    if (is.null(offset_by)) rep("all samples", nrow(d)) else do.call(paste, c(d[offset_by], sep = " | "))
-  }
-  winners$group <- group_of(winners)
+  # group label of every row (one colour per group); same order in the titles and the legend
+  winners$group <- group_factor(winners, offset_by)
+  winners       <- winners[order(winners$readlength, winners$group), ]
 
   # panel titles: read length and the winning offset(s)
   panel_labels <- sapply(rls, function(rl) {
@@ -62,7 +60,7 @@ plot_top_upstream_peaks <- function(signal_df, readlengths = NULL, offset_by = N
   if (!is.null(from)) df <- df[df$position >= from, ]
   df$y     <- df[[value]]
   df$panel <- factor(panel_labels[match(df$readlength, rls)], levels = panel_labels)
-  df$group <- group_of(df)
+  df$group <- group_factor(df, offset_by)
 
   winners$panel <- factor(panel_labels[match(winners$readlength, rls)], levels = panel_labels)
   winners$xint  <- winners$position
@@ -85,7 +83,7 @@ plot_top_upstream_peaks <- function(signal_df, readlengths = NULL, offset_by = N
     x_scale +
     ggplot2::labs(x = "Position relative to start codon (nt)",
                   y = if (value == "signal") "Mean normalized signal" else "Raw read count",
-                  colour = if (is.null(offset_by)) NULL else paste(offset_by, collapse = " | ")) +
+                  colour = if (is.null(offset_by)) NULL else paste(offset_by, collapse = "_")) +
     ggplot2::theme_bw() +
     ggplot2::theme(axis.text.x = ggplot2::element_text(size = 7))
 

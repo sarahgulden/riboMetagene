@@ -72,8 +72,9 @@ plot_frames <- function(frames, type = c("boxplot", "heatmap", "bar"),
   # attach the grouping column, then average the samples of each group
   meta <- unique(frames[, unique(c("sample_name", color_by)), drop = FALSE])
   per_sample <- merge(per_sample, meta, by = "sample_name")
+  per_sample$group <- group_factor(per_sample, color_by)
   bars <- stats::aggregate(per_sample$fraction,
-                           by = list(group = per_sample[[color_by]], frame = per_sample$frame),
+                           by = list(group = per_sample$group, frame = per_sample$frame),
                            FUN = mean)
   names(bars)[3] <- "fraction"
 

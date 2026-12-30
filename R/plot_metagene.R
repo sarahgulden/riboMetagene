@@ -13,7 +13,7 @@
 #' @param features Only show these features ("start", "stop"). NULL = all in `corrected`
 #' @param readlengths Only use these read lengths. NULL = all in `corrected`
 #' @param color_by Column whose values are drawn in different colours (e.g. "timepoint").
-#'   Numbers are sorted as numbers. NULL = one group
+#'   Numbers are sorted as numbers, factors keep their order. NULL = one group
 #' @param facet_by Column(s) that split the panels into rows (e.g. "tissue"). "readlength"
 #'   shows the read lengths separately instead of averaging them
 #' @param show_samples If TRUE, draw every sample as a thin line behind the group mean, default FALSE
@@ -94,20 +94,9 @@ plot_metagene <- function(corrected, features = NULL, readlengths = NULL,
   group_cols <- setdiff(sample_cols, "sample_name")
   per_group  <- stats::aggregate(per_sample[value], by = per_sample[group_cols], FUN = mean)
 
-  # colour groups (numbers are sorted as numbers); the same levels in both tables
-  group_levels <- if (is.null(color_by)) {
-    "all samples"
-  } else if (is.numeric(d[[color_by]])) {
-    sort(unique(d[[color_by]]))
-  } else {
-    sort(unique(as.character(d[[color_by]])))
-  }
-  make_group <- function(x) {
-    if (is.null(color_by)) factor(rep("all samples", nrow(x)), levels = group_levels)
-    else factor(x[[color_by]], levels = group_levels)
-  }
-  per_sample$group <- make_group(per_sample)
-  per_group$group  <- make_group(per_group)
+  # colour groups: numbers are sorted as numbers, factors keep their order
+  per_sample$group <- group_factor(per_sample, color_by)
+  per_group$group  <- group_factor(per_group, color_by)
   per_sample$x <- per_sample$position_corrected
   per_sample$y <- per_sample[[value]]
   per_group$x  <- per_group$position_corrected
