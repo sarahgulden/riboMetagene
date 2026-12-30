@@ -6,8 +6,9 @@
 \usage{
 plot_te(
   te,
-  x = "sample_name",
+  group_by = "sample_name",
   color_by = NULL,
+  shape_by = NULL,
   transcript = NULL,
   type = c("box", "scatter"),
   fold = 2
@@ -16,11 +17,16 @@ plot_te(
 \arguments{
 \item{te}{The table from translation_efficiency(), optionally with the additional column gene_name.}
 
-\item{x}{Column of te for the x axis (box) or for the panels (scatter), default
-"sample_name"; a column such as "label" or "months" is easier to read. For the scatter
-plot several columns are possible, for example c("tissue", "months").}
+\item{group_by}{Column(s) of te that define one position on the x axis (box) or one panel
+(scatter), e.g. "label" (one position per sample), "tissue" or c("tissue", "months").
+Samples with the same values share a position. Default "sample_name"}
 
-\item{color_by}{Optional column of te for the colour, for example "tissue" (box only)}
+\item{color_by}{Optional column of te for the color, for example "tissue" (box only). Numbers
+are treated as groups, not as a scale}
+
+\item{shape_by}{Optional column of te for the shape of the points in the gene view
+(type = "box" with \code{transcript}), e.g. a replicate number, to tell the samples of one group
+apart. At most 8 different values. Ignored (with a warning) in the other views}
 
 \item{transcript}{Optional transcript ID(s). Box type: the gene view of these transcripts.
 Scatter type: these transcripts are marked and labelled, together with every transcript

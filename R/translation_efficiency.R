@@ -21,7 +21,7 @@
 translation_efficiency <- function(rc_ribo, rc_rna, samples, pair_col = "rna_sample",
                                    min_counts = 10, verbose = TRUE) {
 
-  # ---- check the input ----
+
   need <- c("sample_name", "transcript_id", "region", "n")
   for (nm in c("rc_ribo", "rc_rna")) {
     miss <- setdiff(need, colnames(get(nm)))
@@ -35,12 +35,12 @@ translation_efficiency <- function(rc_ribo, rc_rna, samples, pair_col = "rna_sam
          " (the name of the partner RNA-seq sample of every Ribo-seq sample).", call. = FALSE)
   }
 
-  # ---- CDS counts only ----
+  #CDS counts only
   ribo <- rc_ribo[rc_ribo$region == "CDS", c("sample_name", "transcript_id", "n")]
   rna  <- rc_rna[rc_rna$region == "CDS",  c("sample_name", "transcript_id", "n")]
   colnames(ribo)[3] <- "ribo_n"
 
-  # ---- partner RNA sample of every Ribo sample ----
+  #partner RNA sample of every Ribo sample
   ribo_samples <- unique(ribo$sample_name)
   partner <- samples[[pair_col]][match(ribo_samples, samples$sample_name)]
   if (any(is.na(partner))) {
@@ -54,17 +54,17 @@ translation_efficiency <- function(rc_ribo, rc_rna, samples, pair_col = "rna_sam
   }
   ribo$rna_sample <- partner[match(ribo$sample_name, ribo_samples)]
 
-  # ---- RNA counts of the partner sample for every transcript ----
+  #RNA counts of the partner sample for every transcript
   rna_key    <- paste(rna$sample_name, rna$transcript_id, sep = "|")
   ribo$rna_n <- rna$n[match(paste(ribo$rna_sample, ribo$transcript_id, sep = "|"), rna_key)]
 
-  # ---- library sizes = total CDS counts, counts per million ----
+  #library sizes = total CDS counts, counts per million
   ribo_size <- tapply(ribo$ribo_n, ribo$sample_name, sum)
   rna_size  <- tapply(rna$n, rna$sample_name, sum)
   ribo$ribo_cpm <- ribo$ribo_n / unname(ribo_size[ribo$sample_name]) * 1e6
   ribo$rna_cpm  <- ribo$rna_n  / unname(rna_size[ribo$rna_sample]) * 1e6
 
-  # ---- TE only where both counts are high enough ----
+  #TE only where both counts are high enough
   ok <- !is.na(ribo$rna_n) & ribo$ribo_n >= min_counts & ribo$rna_n >= min_counts
   ribo$te      <- ifelse(ok, ribo$ribo_cpm / ribo$rna_cpm, NA_real_)
   ribo$log2_te <- log2(ribo$te)
@@ -73,10 +73,16 @@ translation_efficiency <- function(rc_ribo, rc_rna, samples, pair_col = "rna_sam
                   "ribo_cpm", "rna_cpm", "te", "log2_te")]
   rownames(out) <- NULL
 
-  # ---- experiment columns of the sample table ----
-  meta_cols <- setdiff(colnames(samples), c("sample_name", pair_col, "filepath", "filename"))
-  if (length(meta_cols) > 0) {
-    out <- cbind(out, samples[match(out$sample_name, samples$sample_name), meta_cols, drop = FALSE])
+  #experiment columns of the sample table (same lookup as in ribosome_density())
+  lib <- library_table(samples, pair_col, rna = FALSE)          # only the Ribo-seq libraries are needed
+  idx <- match(paste("Ribo", out$sample_name), paste(lib$assay, lib$library))
+  if (anyNA(idx)) {
+    stop("Not in 'samples': ", paste(unique(out$sample_name[is.na(idx)]), collapse = ", "),
+         call. = FALSE)
+  }
+  ex  <- setdiff(colnames(lib), c("library", "assay", "sample_name", "rna_sample", pair_col))
+  if (length(ex) > 0) {
+    out <- cbind(out, lib[idx, ex, drop = FALSE])
     rownames(out) <- NULL
   }
 

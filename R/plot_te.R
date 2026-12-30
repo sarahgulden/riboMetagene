@@ -20,10 +20,14 @@
 #'   has a TE.
 #'
 #' @param te The table from translation_efficiency(), optionally with the additional column gene_name.
-#' @param x Column of te for the x axis (box) or for the panels (scatter), default
-#'   "sample_name"; a column such as "label" or "months" is easier to read. For the scatter
-#'   plot several columns are possible, for example c("tissue", "months").
-#' @param color_by Optional column of te for the colour, for example "tissue" (box only)
+#' @param group_by Column(s) of te that define one position on the x axis (box) or one panel
+#'   (scatter), e.g. "label" (one position per sample), "tissue" or c("tissue", "months").
+#'   Samples with the same values share a position. Default "sample_name"
+#' @param color_by Optional column of te for the color, for example "tissue" (box only). Numbers
+#'   are treated as groups, not as a scale
+#' @param shape_by Optional column of te for the shape of the points in the gene view
+#'   (type = "box" with `transcript`), e.g. a replicate number, to tell the samples of one group
+#'   apart. At most 8 different values. Ignored (with a warning) in the other views
 #' @param transcript Optional transcript ID(s). Box type: the gene view of these transcripts.
 #'   Scatter type: these transcripts are marked and labelled, together with every transcript
 #'   that has a name in a column `gene_name` of 'te' (the name is used as the label).
@@ -32,14 +36,18 @@
 #'   lower (default 2)
 #' @return A ggplot object, which can be extended with + ggplot2::...
 #' @export
-plot_te <- function(te, x = "sample_name", color_by = NULL, transcript = NULL,
-                    type = c("box", "scatter"), fold = 2) {
+plot_te <- function(te, group_by = "sample_name", color_by = NULL, shape_by = NULL,
+                    transcript = NULL, type = c("box", "scatter"), fold = 2) {
 
   type <- match.arg(type)
-  if (type == "scatter") return(plot_te_scatter(te, x, fold, transcript))
-  if (!is.null(transcript)) return(plot_te_transcript(te, transcript, x, color_by))
+  if (!is.null(shape_by) && (type == "scatter" || is.null(transcript))) {
+    warning("'shape_by' is only used in the gene view (type = \"box\" with 'transcript').",
+            call. = FALSE)
+  }
+  if (type == "scatter") return(plot_te_scatter(te, group_by, fold, transcript))
+  if (!is.null(transcript)) return(plot_te_transcript(te, transcript, group_by, color_by, shape_by))
 
-  need <- c("log2_te", x, color_by)
+  need <- c("log2_te", group_by, color_by)
   miss <- setdiff(need, colnames(te))
   if (length(miss) > 0) {
     stop("'te' has to be the table from translation_efficiency(). Missing column(s): ",
@@ -48,14 +56,20 @@ plot_te <- function(te, x = "sample_name", color_by = NULL, transcript = NULL,
   d <- te[!is.na(te$log2_te), ]
   if (nrow(d) == 0) stop("No transcript has a TE.", call. = FALSE)
 
-  p <- ggplot2::ggplot(d, ggplot2::aes(x = .data[[x]], y = .data$log2_te)) +
+  # x position and fill are groups, also if the columns hold numbers (months)
+  d$group <- group_factor(d, group_by)
+  if (!is.null(color_by)) d$colour_var <- factor(d[[color_by]])
+
+  p <- ggplot2::ggplot(d, ggplot2::aes(x = .data$group, y = .data$log2_te)) +
     ggplot2::geom_hline(yintercept = 0, linetype = "dashed", colour = "grey50") +
     ggplot2::geom_boxplot(outlier.size = 0.3, outlier.alpha = 0.3) +
     ggplot2::labs(x = NULL, y = "log2 TE (Ribo-seq / RNA-seq, CDS)") +
     ggplot2::theme_bw() +
     ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 45, hjust = 1))
 
-  if (!is.null(color_by)) p <- p + ggplot2::aes(fill = .data[[color_by]])
+  if (!is.null(color_by)) {
+    p <- p + ggplot2::aes(fill = .data$colour_var) + ggplot2::labs(fill = color_by)
+  }
   p
 }
 
@@ -73,9 +87,9 @@ tx_names <- function(te, ids) {
 
 
 # Scatter plot: Ribo-seq cpm against RNA-seq cpm, one panel per sample or group
-plot_te_scatter <- function(te, x, fold, transcript) {
+plot_te_scatter <- function(te, group_by, fold, transcript) {
 
-  need <- c("transcript_id", "ribo_cpm", "rna_cpm", "log2_te", x)
+  need <- c("transcript_id", "ribo_cpm", "rna_cpm", "log2_te", group_by)
   miss <- setdiff(need, colnames(te))
   if (length(miss) > 0) {
     stop("'te' has to be the table from translation_efficiency(). Missing column(s): ",
@@ -88,7 +102,7 @@ plot_te_scatter <- function(te, x, fold, transcript) {
   # only transcripts that have a TE (enough counts in both libraries)
   d <- te[!is.na(te$log2_te), ]
   if (nrow(d) == 0) stop("No transcript has a TE.", call. = FALSE)
-  d$panel <- group_factor(d, x)
+  d$panel <- group_factor(d, group_by)
 
   # one dot per transcript and panel: with several samples in a panel, average the cpm
   key <- paste(d$panel, d$transcript_id, sep = "|")
@@ -172,9 +186,9 @@ plot_te_scatter <- function(te, x, fold, transcript) {
 }
 
 # Gene view: Ribo-seq cpm, RNA-seq cpm and log2 TE of single transcripts per sample
-plot_te_transcript <- function(te, transcript, x, color_by) {
+plot_te_transcript <- function(te, transcript, group_by, color_by, shape_by = NULL) {
 
-  need <- c("transcript_id", "ribo_cpm", "rna_cpm", "log2_te", x, color_by)
+  need <- c("transcript_id", "ribo_cpm", "rna_cpm", "log2_te", group_by, color_by, shape_by)
   miss <- setdiff(need, colnames(te))
   if (length(miss) > 0) {
     stop("'te' has to be the table from translation_efficiency(). Missing column(s): ",
@@ -188,11 +202,21 @@ plot_te_transcript <- function(te, transcript, x, color_by) {
     warning("Not in 'te': ", paste(absent, collapse = ", "), call. = FALSE)
   }
   d <- te[te$transcript_id %in% transcript, ]
-  d$name <- tx_names(te, d$transcript_id)          # panel title: gene name or transcript ID
+  d$name  <- tx_names(te, d$transcript_id)          # panel title: gene name or transcript ID
+  d$group <- group_factor(d, group_by)              # x position, also for numbers (months)
+  if (!is.null(color_by)) d$colour_var <- factor(d[[color_by]])
+  if (!is.null(shape_by)) {
+    d$shape_var <- factor(d[[shape_by]])
+    n_shapes <- nlevels(d$shape_var)
+    if (n_shapes > 8) {
+      stop("'", shape_by, "' has ", n_shapes, " different values, but a plot can show at most 8 ",
+           "shapes. Use a column with fewer values, e.g. a replicate number (1, 2, 3).", call. = FALSE)
+    }
+  }
 
   # long table: one row per sample, transcript and measure (the three panels)
   lv   <- c("Ribo-seq (cpm)", "RNA-seq (cpm)", "log2 TE")
-  base <- d[, unique(c("name", x, color_by)), drop = FALSE]
+  base <- d[, intersect(c("name", "group", "colour_var", "shape_var"), colnames(d)), drop = FALSE]
   long <- rbind(cbind(base, measure = lv[1], value = d$ribo_cpm),
                 cbind(base, measure = lv[2], value = d$rna_cpm),
                 cbind(base, measure = lv[3], value = d$log2_te))
@@ -202,7 +226,7 @@ plot_te_transcript <- function(te, transcript, x, color_by) {
 
   zero <- data.frame(measure = factor(lv[3], levels = lv), yintercept = 0)   # TE of 1
 
-  p <- ggplot2::ggplot(long, ggplot2::aes(x = .data[[x]], y = .data$value)) +
+  p <- ggplot2::ggplot(long, ggplot2::aes(x = .data$group, y = .data$value)) +
     ggplot2::geom_hline(data = zero, ggplot2::aes(yintercept = .data$yintercept),
                         linetype = "dashed", colour = "grey50", inherit.aes = FALSE) +
     ggplot2::geom_point(size = 2, na.rm = TRUE,
@@ -212,6 +236,13 @@ plot_te_transcript <- function(te, transcript, x, color_by) {
     ggplot2::theme_bw() +
     ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 45, hjust = 1))
 
-  if (!is.null(color_by)) p <- p + ggplot2::aes(colour = .data[[color_by]])
+  if (!is.null(color_by)) {
+    p <- p + ggplot2::aes(colour = .data$colour_var) + ggplot2::labs(colour = color_by)
+  }
+  if (!is.null(shape_by)) {
+    p <- p + ggplot2::aes(shape = .data$shape_var) +
+      ggplot2::scale_shape_manual(values = c(16, 17, 15, 18, 3, 4, 8, 7)[seq_len(n_shapes)],
+                                  name = shape_by)
+  }
   p
 }

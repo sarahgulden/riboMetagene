@@ -4,14 +4,19 @@
 \alias{map_sites_to_transcripts}
 \title{Map single-nucleotide sites to transcript coordinates}
 \usage{
-map_sites_to_transcripts(sites, annot)
+map_sites_to_transcripts(sites, annot, first_only = FALSE)
 }
 \arguments{
-\item{sites}{A GRanges of 1-nt ranges, or a data frame with the columns chr, pos and strand
-("+" or "-"). All other columns (site_id, gene, group, ...) are kept. A site_id is added if
-there is none.}
+\item{sites}{A GRanges, or a data frame with the columns chr, pos and strand ("+" or "-").
+By default every site has to be a single nucleotide (see \code{first_only}). All other columns
+(site_id, gene, group, ...) are kept. A site_id is added if there is none.}
 
 \item{annot}{The list from prepare_annotation() (uses exons_tx and tx_info)}
+
+\item{first_only}{FALSE (default): sites have to be single nucleotides. TRUE: sites may be
+longer (a range, for example a peak); only their first nucleotide on the strand of the site
+is used (the left end on "+", the right end on "-"). For a data frame without \code{pos} this
+needs the columns start and end.}
 }
 \value{
 A data frame with site_id, transcript_id, tx_pos and the other columns of \code{sites},

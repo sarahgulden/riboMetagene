@@ -39,7 +39,10 @@ plot_profile_metagene <- function(prof) {
 }
 
 plot_profile_transcript <- function(prof) {
-  prof$panel <- factor(paste(prof$group, prof$assay), levels = unique(paste(prof$group, prof$assay)))
+  # panel label: the group, plus the assay only if Ribo-seq and RNA-seq are both in the table
+  both  <- length(unique(prof$assay)) > 1
+  label <- if (both) paste(prof$group, prof$assay) else as.character(prof$group)
+  prof$panel <- factor(label, levels = unique(label))
   tids <- unique(as.character(prof$transcript_id))
 
   # per transcript: grey background for the UTRs and dotted lines at the start and end of the CDS

@@ -12,7 +12,10 @@
 #'   column of your sample table (for example "library_prep" or "batch"): one set of offsets
 #'   per group. Several columns are possible.
 #' @return A data.frame with readlength, peak_position and the offset_by columns (if any).
-#'   The peak of every sample and read length is stored in attr(, "peaks")
+#'   Two attributes are stored with it: attr(, "peaks") holds the vote of every sample and read
+#'   length (its highest peak before the start codon), and attr(, "offset_by") holds the
+#'   `offset_by` that was used (NULL if all samples share their offsets). The attributes can
+#'   get lost if you subset or merge the table.
 #' @export
 find_psite_offsets <- function(signal_df, offset_by = NULL) {
 
@@ -69,8 +72,11 @@ find_psite_offsets <- function(signal_df, offset_by = NULL) {
     out <- out[do.call(order, c(out[offset_by], list(out$readlength))),
                c("readlength", offset_by, "peak_position")]
 
-    say("Offsets per read length (columns = offset, values = number of groups with it):\n")
-    say_table(table(out$readlength, out$peak_position))
+    # with one sample per group this table would just repeat the one above
+    if (length(unique(grp)) < length(unique(peaks$sample_name))) {
+      say("Offsets per read length (columns = offset, values = number of groups with it):\n")
+      say_table(table(out$readlength, out$peak_position))
+    }
   }
   rownames(out) <- NULL
 
@@ -79,7 +85,7 @@ find_psite_offsets <- function(signal_df, offset_by = NULL) {
   out
 }
 
-# (offsets_for_sample() follows here, unchanged)
+
 
 # internal: the offsets that apply to one sample (columns readlength, peak_position)
 offsets_for_sample <- function(offsets, sample_name, samples = NULL) {

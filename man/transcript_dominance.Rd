@@ -5,40 +5,49 @@
 \title{How much of the counts come from a few transcripts?}
 \usage{
 transcript_dominance(
-  rc,
+  rc = NULL,
+  rc_rna = NULL,
+  annot = NULL,
   n = 10,
   what = c("summary", "top"),
-  annot = NULL,
   samples = NULL,
+  pair_col = "rna_sample",
   verbose = TRUE
 )
 }
 \arguments{
-\item{rc}{Table from region_counts()}
+\item{rc}{Table from region_counts() for the Ribo-seq samples (optional)}
+
+\item{rc_rna}{Table from region_counts() for the RNA-seq samples (optional). At least one of
+rc and rc_rna is needed}
+
+\item{annot}{Optional: the list from prepare_annotation(), to add the gene ID (uses its
+element tx_info). Give it by name: annot = annot}
 
 \item{n}{Number of most abundant transcripts for the second share (default 10)}
 
 \item{what}{"summary" (default): one row per sample. "top": the n most abundant transcripts
 of every sample, one row each}
 
-\item{annot}{Optional: the list from prepare_annotation(), to add the gene ID (uses its
-element tx_info)}
+\item{samples}{Optional sample table with the columns "sample_name" and pair_col. The
+experiment columns (tissue, months, ...) are added to the result; the RNA-seq samples get
+the columns of their Ribo-seq pair.}
 
-\item{samples}{Optional data frame with sample_name plus experiment columns to add}
+\item{pair_col}{Column of samples with the RNA-seq sample name (default "rna_sample")}
 
 \item{verbose}{Print a short explanation (default TRUE)}
 }
 \value{
-what = "summary": a data.frame with one row per sample: sample_name, n_top, cds_counts,
-top1_transcript_id, top1_share (percent of the CDS counts), top_n_share (percent in the n most
-abundant transcripts), plus top1_gene_id and the experiment columns if given.
-what = "top": sample_name, rank, transcript_id, n (counts), share and cumulative_share
-(percent), plus gene_id if annot is given
+what = "summary": a data.frame with one row per sample: sample_name, assay, n_top,
+cds_counts, top1_transcript_id, top1_share (percent of the CDS counts), top_n_share (percent
+in the n most abundant transcripts), plus top1_gene_id and the experiment columns if given.
+what = "top": sample_name, assay, rank, transcript_id, n (counts), share (percent) and cumulative_share
+(added percentage of the top transcripts), plus gene_id if annot is given
 }
 \description{
 For every sample, the share of the CDS counts that lies in the most abundant transcript and in
 the 'n' most abundant transcripts. A few very abundant transcripts can dominate everything that adds up counts over transcripts, such as the
 library size of the TE, or the pooled ribosome density. The normalized metagene profile is not
-affected, because every transcript counts equally there. It can be used for Ribo-seq and for
-RNA-seq counts (call it once for each table).
+affected, because every transcript counts equally there. Give the Ribo-seq counts (\code{rc}), the
+RNA-seq counts (\code{rc_rna}) or both; the result has a column \code{assay} ("Ribo" or "RNA").
 }

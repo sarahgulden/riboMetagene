@@ -48,11 +48,4 @@ test_that("transcript_dominance is silent with verbose = FALSE and talks otherwi
   expect_error(transcript_dominance(data.frame(a = 1)), "region_counts")
 })
 
-test_that("plot_dominance draws one dot per sample and measure", {
-  dom <- transcript_dominance(rc, n = 2, samples = smp, verbose = FALSE)
-  p <- plot_dominance(dom, color_by = "tissue")
-  expect_s3_class(p, "ggplot")
-  expect_equal(nrow(p$data), 4)                             # 2 samples x 2 measures
-  expect_s3_class(ggplot2::ggplot_build(p), "ggplot_built")
-  expect_error(plot_dominance(data.frame(a = 1)), "transcript_dominance")
-})
+

@@ -5,7 +5,8 @@
 #' The row marked \code{winner} is the offset that \code{find_psite_offsets()}
 #' chooses (ties go to the more negative position). It uses the same
 #' \code{offset_by} as \code{find_psite_offsets()}, so it shows exactly the votes
-#' behind the offsets you would get.
+#' behind the offsets you would get. With value = "raw_count" the votes are a diagnostic only: find_psite_offsets() always uses
+#' the normalized signal, so its offsets can differ from these winners.
 #'
 #' @inheritParams plot_top_upstream_peaks
 #' @return A data frame: readlength, the offset_by columns (if given), position, n_samples,
@@ -25,7 +26,7 @@ peak_vote_table <- function(signal_df, readlengths = NULL, offset_by = NULL,
 
   # one vote per sample and read length
   top1 <- top_upstream_peaks(signal_df, n = 1, value = value, from = from,
-                             group_cols = unique(c("sample_name", offset_by)))
+                             offset_by = offset_by)
 
   # which group does each vote belong to? (one label per vote)
   grp <- if (is.null(offset_by)) {

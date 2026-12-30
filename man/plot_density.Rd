@@ -4,7 +4,12 @@
 \alias{plot_density}
 \title{Plot the density of the UTRs relative to the CDS (Ribo-seq and RNA-seq)}
 \usage{
-plot_density(dens, group_by = "sample_name", regions = c("5UTR", "3UTR"))
+plot_density(
+  dens,
+  group_by = "sample_name",
+  regions = c("5UTR", "3UTR"),
+  shape_by = NULL
+)
 }
 \arguments{
 \item{dens}{Table from ribosome_density()}
@@ -14,6 +19,10 @@ plot_density(dens, group_by = "sample_name", regions = c("5UTR", "3UTR"))
 "tissue" or c("tissue", "months")}
 
 \item{regions}{Regions to show (default the 5' and the 3' UTR)}
+
+\item{shape_by}{Optional column of dens that sets the shape of the points, e.g. a replicate
+number, to tell the samples of one group apart. Its name is the title of the legend. At
+most 8 different values. Default NULL: all points are circles}
 }
 \value{
 A ggplot object, which can be extended with + ggplot2::...
@@ -21,6 +30,7 @@ A ggplot object, which can be extended with + ggplot2::...
 \description{
 One point per sample. A value of 1 (dashed line) means that the region has the same
 density as the CDS of the same sample. The y axis is logarithmic. If the table contains
-RNA-seq samples, they are shown next to the Ribo-seq samples; the RNA-seq value is the
-baseline for the Ribo-seq value.
+RNA-seq samples, they are shown next to the Ribo-seq samples (different colours); the
+RNA-seq value is the baseline for the Ribo-seq value. The colour legend (Ribo or RNA) is
+only shown if the table contains both.
 }

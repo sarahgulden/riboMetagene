@@ -17,7 +17,10 @@ per group. Several columns are possible.}
 }
 \value{
 A data.frame with readlength, peak_position and the offset_by columns (if any).
-The peak of every sample and read length is stored in attr(, "peaks")
+Two attributes are stored with it: attr(, "peaks") holds the vote of every sample and read
+length (its highest peak before the start codon), and attr(, "offset_by") holds the
+\code{offset_by} that was used (NULL if all samples share their offsets). The attributes can
+get lost if you subset or merge the table.
 }
 \description{
 Uses the start-codon profiles only. Every sample finds its own peak (the highest position

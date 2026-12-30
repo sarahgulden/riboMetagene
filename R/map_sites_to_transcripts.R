@@ -5,15 +5,18 @@
 #' map_to_transcripts(). Only sites inside an exon of a selected transcript on the same strand are
 #' kept. A site that lies in exons of several selected transcripts gets one row per transcript.
 #'
-#' @param sites A GRanges of 1-nt ranges, or a data frame with the columns chr, pos and strand
-#'   ("+" or "-"). All other columns (site_id, gene, group, ...) are kept. A site_id is added if
-#'   there is none.
+#' @param sites A GRanges, or a data frame with the columns chr, pos and strand ("+" or "-").
+#'   By default every site has to be a single nucleotide (see `first_only`). All other columns
+#'   (site_id, gene, group, ...) are kept. A site_id is added if there is none.
 #' @param annot The list from prepare_annotation() (uses exons_tx and tx_info)
+#' @param first_only FALSE (default): sites have to be single nucleotides. TRUE: sites may be
+#'   longer (a range, for example a peak); only their first nucleotide on the strand of the site
+#'   is used (the left end on "+", the right end on "-"). For a data frame without `pos` this
+#'   needs the columns start and end.
 #' @return A data frame with site_id, transcript_id, tx_pos and the other columns of `sites`,
 #' plus region ("5UTR", "CDS", "3UTR"), cds_pos (1 = first nucleotide of the start codon) and frame (0, 1, 2 inside the CDS, otherwise NA)
 #' @export
-map_sites_to_transcripts <- function(sites, annot) {
-
+map_sites_to_transcripts <- function(sites, annot, first_only = FALSE) {
 
   check_annot(annot, c("exons_tx", "tx_info"))
   exons_tx <- annot$exons_tx
@@ -21,14 +24,33 @@ map_sites_to_transcripts <- function(sites, annot) {
 
   # a GRanges becomes a data frame with chr, pos, strand and its metadata columns
   if (inherits(sites, "GRanges")) {
-    if (!all(BiocGenerics::width(sites) == 1)) {
-      stop("'sites' has to be single nucleotides (width 1)", call. = FALSE)
+    longer <- BiocGenerics::width(sites) != 1
+    if (any(longer)) {
+      if (!first_only) {
+        stop("'sites' has to be single nucleotides (width 1). To use only the first nucleotide ",
+             "of longer ranges, set first_only = TRUE", call. = FALSE)
+      }
+      say(sum(longer), " of ", length(sites), " sites are longer than 1 nt: only their first ",
+          "nucleotide is used\n", sep = "")
+      # resize(fix = "start") keeps the 5' end of the range on ITS strand (right end on "-")
+      sites <- IRanges::resize(sites, width = 1, fix = "start")
     }
     sites <- data.frame(chr    = as.character(GenomeInfoDb::seqnames(sites)),
                         pos    = BiocGenerics::start(sites),
                         strand = as.character(BiocGenerics::strand(sites)),
                         as.data.frame(S4Vectors::mcols(sites)),
                         stringsAsFactors = FALSE)
+  }
+
+  # a data frame with start and end instead of pos: take the first nucleotide on the strand
+  if (first_only && !"pos" %in% colnames(sites) &&
+      all(c("start", "end", "strand") %in% colnames(sites))) {
+    longer <- sites$start != sites$end
+    if (any(longer)) {
+      say(sum(longer), " of ", nrow(sites), " sites are longer than 1 nt: only their first ",
+          "nucleotide is used\n", sep = "")
+    }
+    sites$pos <- ifelse(sites$strand == "-", sites$end, sites$start)
   }
 
   absent <- setdiff(c("chr", "pos", "strand"), colnames(sites))

@@ -37,5 +37,6 @@ counts how many samples have their highest upstream peak at each position.
 The row marked \code{winner} is the offset that \code{find_psite_offsets()}
 chooses (ties go to the more negative position). It uses the same
 \code{offset_by} as \code{find_psite_offsets()}, so it shows exactly the votes
-behind the offsets you would get.
+behind the offsets you would get. With value = "raw_count" the votes are a diagnostic only: find_psite_offsets() always uses
+the normalized signal, so its offsets can differ from these winners.
 }

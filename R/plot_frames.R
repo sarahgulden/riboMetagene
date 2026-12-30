@@ -14,7 +14,7 @@
 #'   P-sites in frame 0
 #' @return A ggplot object
 #' @export
-plot_periodicity <- function(frames, type = c("boxplot", "heatmap", "bar"),
+plot_frames <- function(frames, type = c("boxplot", "heatmap", "bar"),
                              readlengths = NULL, color_by = "sample_name",
                              label_by = "sample_name", order_by = NULL,
                              low_colour = "#B2182B", high_colour = "#2166AC") {
@@ -24,10 +24,17 @@ plot_periodicity <- function(frames, type = c("boxplot", "heatmap", "bar"),
   if (!is.null(readlengths)) frames <- frames[frames$readlength %in% readlengths, ]
   if (nrow(frames) == 0) stop("No rows left after selecting the read lengths", call. = FALSE)
 
-  # 1. boxplot: one box per read length and frame; dashed line = 1/3 = no periodicity
+  # 1. boxplot: one box per read length and frame; dashed horizontal line = 1/3 = no periodicity,
+  #    dashed vertical lines = borders between the read lengths
   if (type == "boxplot") {
+    n_rl <- length(unique(frames$readlength))            # the read lengths sit at x = 1, 2, 3, ...
     p <- ggplot2::ggplot(frames, ggplot2::aes(x = factor(.data$readlength), y = .data$fraction,
-                                              fill = factor(.data$frame))) +
+                                              fill = factor(.data$frame)))
+    if (n_rl > 1) {
+      p <- p + ggplot2::geom_vline(xintercept = seq_len(n_rl - 1) + 0.5,   # between neighbours
+                                   linetype = "dashed", colour = "grey70")
+    }
+    p <- p +
       ggplot2::geom_boxplot(outlier.size = 0.8) +
       ggplot2::geom_hline(yintercept = 1/3, linetype = "dashed") +
       ggplot2::labs(x = "Read length (nt)", y = "Fraction of P-sites in the CDS", fill = "Frame") +

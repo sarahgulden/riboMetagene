@@ -4,19 +4,25 @@
 \alias{plot_dominance}
 \title{Plot the dominance of the most abundant transcripts per sample}
 \usage{
-plot_dominance(dom, x = "sample_name", color_by = NULL)
+plot_dominance(dom, group_by = "sample_name", shape_by = NULL)
 }
 \arguments{
-\item{dom}{Table from transcript_dominance() (what = "summary")}
+\item{dom}{Table from transcript_dominance() (what = "summary"). Ribo-seq and
+RNA-seq can be shown together (and drawn in different colors) if rc and rc_rna are given.}
 
-\item{x}{Column of dom for the x axis (default "sample_name"; "label" is easier to read)}
+\item{group_by}{Column(s) of dom that define one position on the x axis, e.g. "label"
+(a Ribo-seq sample and its RNA partner share the label), "tissue" or c("tissue", "months").
+Samples with the same values share a position. Default "sample_name"}
 
-\item{color_by}{Optional column of dom for the colour, for example "tissue"}
+\item{shape_by}{Optional column of dom for the shape of the points, e.g. a replicate number,
+to tell the samples of one group apart. At most 8 different values}
 }
 \value{
 A ggplot object, which can be extended with + ggplot2::...
 }
 \description{
 One dot per sample: the share of the CDS counts in the most abundant transcript (upper panel)
-and in the n most abundant transcripts (lower panel).
+and in the n most abundant transcripts (lower panel). If the table has a column \code{assay}
+(from transcript_dominance(assay = ...)), Ribo-seq and RNA-seq samples get different colours;
+the colour legend is only shown if both are in the table.
 }

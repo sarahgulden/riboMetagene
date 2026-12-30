@@ -189,7 +189,9 @@ build_signal_df_sites <- function(mapped, sites_tx, annot, readlengths,
   if (verbose) {
     say(set, ": sites kept per ", if (is.null(pool_by)) "sample" else "group",
         " and read length (of ", nrow(s), ", reads at >= ", min_nonzero, " positions)\n", sep = "")
-    say_table(kept_tab)
+    shown <- kept_tab                                        # copy for printing only
+    if (is.null(pool_by)) rownames(shown) <- shorten_names(rownames(shown))
+    say_table(shown)
   }
 
   df <- do.call(rbind, all_rows)
