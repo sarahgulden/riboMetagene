@@ -27,6 +27,7 @@ region_counts <- function(mapped, annot, offsets = NULL, psite = TRUE, skip_codo
                           samples = NULL, verbose = TRUE) {
 
   if (is.data.frame(mapped)) stop("'mapped' has to be a named list with one table per sample")
+  check_samples(samples, names(mapped))
   check_annot(annot, "tx_info")
   tx_info <- annot$tx_info
 
@@ -112,11 +113,6 @@ region_counts <- function(mapped, annot, offsets = NULL, psite = TRUE, skip_codo
             " %, 3' UTR ", sprintf("%.1f", pct[["3UTR"]]), " %")
   }
 
-  # add the experiment columns (tissue, timepoint, ...) if given; match() keeps the row order
-  if (!is.null(samples)) {
-    meta <- samples[, setdiff(colnames(samples), c("filepath", "filename", "sample_name")), drop = FALSE]
-    df   <- cbind(df, meta[match(df$sample_name, samples$sample_name), , drop = FALSE])
-    rownames(df) <- NULL
-  }
-  df
+  # add the experiment columns (tissue, timepoint, ...) if given
+  add_sample_columns(df, samples)
 }

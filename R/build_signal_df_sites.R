@@ -56,6 +56,7 @@ build_signal_df_sites <- function(mapped, sites_tx, annot, readlengths,
   align <-match.arg(align)
 
   if (is.data.frame(mapped)) stop("'mapped' has to be a named list with one table per sample")
+  check_samples(samples, names(mapped))
   absent <- setdiff(c("site_id", "transcript_id", "tx_pos"), colnames(sites_tx))
   if (length(absent) > 0) {
     stop("Column(s) missing in 'sites_tx': ", paste(absent, collapse = ", "), call. = FALSE)
@@ -72,11 +73,6 @@ build_signal_df_sites <- function(mapped, sites_tx, annot, readlengths,
     if (is.null(samples) || !all(pool_by %in% colnames(samples))) {
       stop("pool_by = ", paste(pool_by, collapse = ", "),
            ": these columns have to be in `samples`", call. = FALSE)
-    }
-    missing_s <- setdiff(names(mapped), samples$sample_name)
-    if (length(missing_s) > 0) {
-      stop("These samples are missing in 'samples': ", paste(missing_s, collapse = ", "),
-           call. = FALSE)
     }
     meta  <- samples[match(names(mapped), samples$sample_name), pool_by, drop = FALSE]
     label <- do.call(paste, c(unname(as.list(meta)), sep = "_"))           # e.g. "Kidney_3"
@@ -199,11 +195,5 @@ build_signal_df_sites <- function(mapped, sites_tx, annot, readlengths,
   rownames(df) <- NULL
 
   # 3. add the experiment columns (tissue, timepoint, ...): of the group if pooled
-  if (!is.null(pool_by)) {
-    df <- merge(df, unit_meta, by = "sample_name")
-  } else if (!is.null(samples)) {
-    meta <- samples[, setdiff(colnames(samples), c("filepath", "filename")), drop = FALSE]
-    df <- merge(df, meta, by = "sample_name")
-  }
-  df
+  add_sample_columns(df, if (is.null(pool_by)) samples else unit_meta)
 }

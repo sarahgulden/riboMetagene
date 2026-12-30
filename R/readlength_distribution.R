@@ -24,9 +24,5 @@ readlength_distribution <- function(counts, samples = NULL) {
   df <- do.call(rbind, per_sample)
 
   # add the experiment columns (tissue, timepoint, ...) if given
-  if (!is.null(samples)) {
-    meta <- samples[, setdiff(colnames(samples), c("filepath", "filename")), drop = FALSE]
-    df <- merge(df, meta, by = "sample_name")
-  }
-  df
+  add_sample_columns(df, samples)
 }

@@ -44,6 +44,7 @@ build_signal_df_tx <- function(mapped, annot, readlengths,
 
   features <- match.arg(features, several.ok = TRUE)
   if (is.data.frame(mapped)) stop("'mapped' has to be a named list with one table per sample")
+  check_samples(samples, names(mapped))
 
   # window of every feature: one number for all features, or a named vector (one per feature)
   window_value <- function(x, feat, arg) {
@@ -204,9 +205,5 @@ build_signal_df_tx <- function(mapped, annot, readlengths,
   rownames(df) <- NULL
 
   # 3. add the experiment columns (tissue, timepoint, ...) if given
-  if (!is.null(samples)) {
-    meta <- samples[, setdiff(colnames(samples), c("filepath", "filename")), drop = FALSE]
-    df <- merge(df, meta, by = "sample_name")
-  }
-  df
+  add_sample_columns(df, samples)
 }

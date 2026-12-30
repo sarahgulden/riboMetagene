@@ -64,13 +64,7 @@ metagene_pipeline <- function(counts, annot, readlengths, samples = NULL,
     stop("The offsets come from the start codon, so 'features' has to include \"start\"",
          call. = FALSE)
   }
-  if (!is.null(samples)) {
-    absent <- setdiff(names(counts), samples$sample_name)
-    if (length(absent) > 0) {
-      stop("These samples are missing in 'samples': ", paste(absent, collapse = ", "),
-           call. = FALSE)
-    }
-  }
+  check_samples(samples, names(counts))
   need <- setdiff(offset_by, "sample_name")
   if (length(need) > 0 && (is.null(samples) || !all(need %in% colnames(samples)))) {
     stop("offset_by = ", paste(need, collapse = ", "),

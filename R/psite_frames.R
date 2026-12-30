@@ -16,6 +16,7 @@
 psite_frames <- function(mapped, annot, offsets, skip_codons = 5, samples = NULL, verbose = TRUE) {
 
   if (is.data.frame(mapped)) stop("'mapped' has to be a named list with one table per sample")
+  check_samples(samples, names(mapped))
   check_annot(annot, "tx_info")
   tx_info <- annot$tx_info
 
@@ -71,9 +72,5 @@ psite_frames <- function(mapped, annot, offsets, skip_codons = 5, samples = NULL
   rownames(df) <- NULL
 
   # add the experiment columns (tissue, timepoint, ...) if given
-  if (!is.null(samples)) {
-    meta <- samples[, setdiff(colnames(samples), c("filepath", "filename")), drop = FALSE]
-    df <- merge(df, meta, by = "sample_name")
-  }
-  df
+  add_sample_columns(df, samples)
 }
