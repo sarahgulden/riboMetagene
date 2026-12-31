@@ -20,9 +20,7 @@ select_readlengths <- function(offsets, frames, min_agree = 0.9, min_frame0 = 0.
 
   peaks <- attr(offsets, "peaks")
   if (is.null(peaks)) stop("'offsets' has to come from find_psite_offsets()", call. = FALSE)
-  if (!all(c("sample_name", "readlength", "frame", "fraction") %in% colnames(frames))) {
-    stop("'frames' has to be the table from psite_frames()", call. = FALSE)
-  }
+  check_columns(frames, c("sample_name", "readlength", "frame", "fraction"), "frames", "psite_frames")
 
   group_cols <- setdiff(colnames(offsets), c("readlength", "peak_position"))
   by_cols    <- c("readlength", group_cols)

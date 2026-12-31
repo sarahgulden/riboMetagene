@@ -47,12 +47,7 @@ plot_te <- function(te, group_by = "sample_name", color_by = NULL, shape_by = NU
   if (type == "scatter") return(plot_te_scatter(te, group_by, fold, transcript))
   if (!is.null(transcript)) return(plot_te_transcript(te, transcript, group_by, color_by, shape_by))
 
-  need <- c("log2_te", group_by, color_by)
-  miss <- setdiff(need, colnames(te))
-  if (length(miss) > 0) {
-    stop("'te' has to be the table from translation_efficiency(). Missing column(s): ",
-         paste(miss, collapse = ", "), call. = FALSE)
-  }
+  check_columns(te, "log2_te", "te", "translation_efficiency", own = c(group_by, color_by))
   d <- te[!is.na(te$log2_te), ]
   if (nrow(d) == 0) stop("No transcript has a TE.", call. = FALSE)
 
@@ -89,12 +84,8 @@ tx_names <- function(te, ids) {
 # Scatter plot: Ribo-seq cpm against RNA-seq cpm, one panel per sample or group
 plot_te_scatter <- function(te, group_by, fold, transcript) {
 
-  need <- c("transcript_id", "ribo_cpm", "rna_cpm", "log2_te", group_by)
-  miss <- setdiff(need, colnames(te))
-  if (length(miss) > 0) {
-    stop("'te' has to be the table from translation_efficiency(). Missing column(s): ",
-         paste(miss, collapse = ", "), call. = FALSE)
-  }
+  check_columns(te, c("transcript_id", "ribo_cpm", "rna_cpm", "log2_te"), "te",
+                "translation_efficiency", own = group_by)
   if (!is.numeric(fold) || length(fold) != 1 || is.na(fold) || fold <= 1) {
     stop("'fold' has to be one number above 1, for example 2", call. = FALSE)
   }
@@ -188,12 +179,8 @@ plot_te_scatter <- function(te, group_by, fold, transcript) {
 # Gene view: Ribo-seq cpm, RNA-seq cpm and log2 TE of single transcripts per sample
 plot_te_transcript <- function(te, transcript, group_by, color_by, shape_by = NULL) {
 
-  need <- c("transcript_id", "ribo_cpm", "rna_cpm", "log2_te", group_by, color_by, shape_by)
-  miss <- setdiff(need, colnames(te))
-  if (length(miss) > 0) {
-    stop("'te' has to be the table from translation_efficiency(). Missing column(s): ",
-         paste(miss, collapse = ", "), call. = FALSE)
-  }
+  check_columns(te, c("transcript_id", "ribo_cpm", "rna_cpm", "log2_te"), "te",
+                "translation_efficiency", own = c(group_by, color_by, shape_by))
   absent <- setdiff(transcript, te$transcript_id)
   if (length(absent) == length(transcript)) {
     stop("None of the transcripts is in 'te': ", paste(absent, collapse = ", "), call. = FALSE)

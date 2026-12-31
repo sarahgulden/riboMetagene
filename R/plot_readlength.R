@@ -25,6 +25,8 @@ check_plot_packages <- function(pkgs) {
 plot_readlength_line <- function(qc, color_by = "sample_name", highlight = NULL,
                                  length_range = NULL) {
   check_plot_packages("ggplot2")
+  check_columns(qc, c("sample_name", "readlength", "pct"), "qc", "readlength_distribution",
+                own = color_by)
 
   if (!is.null(length_range)) {
     qc <- qc[qc$readlength >= length_range[1] & qc$readlength <= length_range[2], ]
@@ -69,6 +71,8 @@ plot_readlength_heatmap <- function(qc, label_by = "sample_name", order_by = NUL
                                     highlight = NULL, length_range = NULL,
                                     high_colour = "#17848E") {
   check_plot_packages("ggplot2")
+  check_columns(qc, c("sample_name", "readlength", "pct"), "qc", "readlength_distribution",
+                own = c(label_by, order_by))
 
   if (!is.null(length_range)) {
     qc <- qc[qc$readlength >= length_range[1] & qc$readlength <= length_range[2], ]

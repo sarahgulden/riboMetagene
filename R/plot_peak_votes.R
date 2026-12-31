@@ -17,9 +17,7 @@
 plot_peak_votes <- function(votes, ncol = 2, tick_step = NULL) {
 
   base <- c("readlength", "position", "n_samples", "share", "winner")
-  if (!is.data.frame(votes) || !all(base %in% colnames(votes))) {
-    stop("'votes' has to be the table from peak_vote_table()", call. = FALSE)
-  }
+  check_columns(votes, base, "votes", "peak_vote_table")
 
   # the columns that are not in the fixed set are the offset_by columns
   group_cols <- setdiff(colnames(votes), base)

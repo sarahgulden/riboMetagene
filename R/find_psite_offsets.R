@@ -19,12 +19,8 @@
 #' @export
 find_psite_offsets <- function(signal_df, offset_by = NULL) {
 
-  # the columns we group by must exist
-  absent <- setdiff(c("sample_name", offset_by), colnames(signal_df))
-  if (length(absent) > 0) {
-    stop("Column(s) not found in signal_df: ", paste(absent, collapse = ", "),
-         ". Did you pass `samples` with these columns?", call. = FALSE)
-  }
+  check_columns(signal_df, c("sample_name", "feature", "readlength", "position", "signal"),
+                "signal_df", "build_signal_df_tx", own = offset_by)
 
   start_df <- signal_df[signal_df$feature == "start" & signal_df$position < 0, ]
 

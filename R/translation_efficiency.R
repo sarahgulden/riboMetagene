@@ -23,13 +23,8 @@ translation_efficiency <- function(rc_ribo, rc_rna, samples, pair_col = "rna_sam
 
 
   need <- c("sample_name", "transcript_id", "region", "n")
-  for (nm in c("rc_ribo", "rc_rna")) {
-    miss <- setdiff(need, colnames(get(nm)))
-    if (length(miss) > 0) {
-      stop("'", nm, "' has to be the table from region_counts(). Missing columns: ",
-           paste(miss, collapse = ", "), call. = FALSE)
-    }
-  }
+  check_columns(rc_ribo, need, "rc_ribo", "region_counts")
+  check_columns(rc_rna, need, "rc_rna", "region_counts")
   if (!all(c("sample_name", pair_col) %in% colnames(samples))) {
     stop("'samples' needs the columns sample_name and ", pair_col,
          " (the name of the partner RNA-seq sample of every Ribo-seq sample).", call. = FALSE)

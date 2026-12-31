@@ -20,6 +20,8 @@ plot_frames <- function(frames, type = c("boxplot", "heatmap", "bar"),
                              low_colour = "#B2182B", high_colour = "#2166AC") {
   check_plot_packages("ggplot2")
   type <- match.arg(type)
+  check_columns(frames, c("sample_name", "readlength", "frame", "n", "fraction"), "frames",
+                "psite_frames", own = c(color_by, label_by, order_by))
 
   if (!is.null(readlengths)) frames <- frames[frames$readlength %in% readlengths, ]
   if (nrow(frames) == 0) stop("No rows left after selecting the read lengths", call. = FALSE)

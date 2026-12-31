@@ -10,12 +10,7 @@
 #' @export
 plot_profile <- function(prof) {
 
-  need <- c("group", "assay", "region", "position", "value")
-  miss <- setdiff(need, colnames(prof))
-  if (length(miss) > 0) {
-    stop("'prof' has to be the table from region_profile(). Missing column(s): ",
-         paste(miss, collapse = ", "), call. = FALSE)
-  }
+  check_columns(prof, c("group", "assay", "region", "position", "value"), "prof", "region_profile")
   if ("frame" %in% colnames(prof)) plot_profile_transcript(prof) else plot_profile_metagene(prof)
 }
 

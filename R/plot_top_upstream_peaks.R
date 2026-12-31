@@ -27,10 +27,8 @@ plot_top_upstream_peaks <- function(signal_df, readlengths = NULL, offset_by = N
                                     tick_step = NULL, ncol = NULL) {
   value <- match.arg(value)
 
-  absent <- setdiff(offset_by, names(signal_df))
-  if (length(absent) > 0) {
-    stop("offset_by column(s) not found in signal_df: ", paste(absent, collapse = ", "))
-  }
+  check_columns(signal_df, c("sample_name", "feature", "readlength", "position", value),
+                "signal_df", "build_signal_df_tx", own = offset_by)
   if (!is.null(readlengths)) {
     signal_df <- signal_df[signal_df$readlength %in% readlengths, ]
   }

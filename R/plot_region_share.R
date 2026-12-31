@@ -23,10 +23,9 @@ plot_region_share <- function(rc, rc_rna = NULL, samples = NULL, group_by = "sam
     stop("'rc_rna' needs 'samples' (with the column '", pair_col,
          "') to know which RNA-seq sample belongs to which Ribo-seq sample.", call. = FALSE)
   }
+  check_columns(rc, c("sample_name", "region", "n"), "rc", "region_counts")
+  if (!is.null(rc_rna)) check_columns(rc_rna, c("sample_name", "region", "n"), "rc_rna", "region_counts")
   tag <- function(x, assay) {
-    if (!all(c("sample_name", "region", "n") %in% colnames(x))) {
-      stop("The tables have to come from region_counts().", call. = FALSE)
-    }
     data.frame(sample_name = x$sample_name, assay = assay, region = x$region, n = x$n,
                stringsAsFactors = FALSE)
   }
@@ -40,11 +39,7 @@ plot_region_share <- function(rc, rc_rna = NULL, samples = NULL, group_by = "sam
     if (!is.null(rc_rna)) d <- rbind(d, tag(rc_rna, "RNA"))
     d <- add_pair_columns(d, samples, pair_col)
   }
-  miss <- setdiff(c("region", "n", group_by), colnames(d))
-  if (length(miss) > 0) {
-    stop("Column(s) not found: ", paste(miss, collapse = ", "),
-         ". Give 'samples' if the column is in the sample table.", call. = FALSE)
-  }
+  check_columns(d, NULL, "rc", "region_counts", own = group_by)
   d <- d[d$region %in% regions, ]
   if (nrow(d) == 0) stop("No rows for the regions: ", paste(regions, collapse = ", "), call. = FALSE)
 

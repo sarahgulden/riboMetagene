@@ -21,10 +21,8 @@ apply_psite_correction <- function(signal_df, offsets, trim_edges = TRUE) {
 
   # match on the read length and on the group columns of `offsets` (if there are any)
   by_cols <- setdiff(colnames(offsets), "peak_position")
-  absent  <- setdiff(by_cols, colnames(signal_df))
-  if (length(absent) > 0) {
-    stop("Column(s) not found in signal_df: ", paste(absent, collapse = ", "), call. = FALSE)
-  }
+  check_columns(signal_df, c("sample_name", "feature", "readlength", "position"),
+                "signal_df", "build_signal_df_tx", own = by_cols)
 
   corrected <- merge(signal_df, offsets[, c(by_cols, "peak_position")], by = by_cols, all.x = TRUE)
   corrected$position_corrected <- corrected$position - corrected$peak_position

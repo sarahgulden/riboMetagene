@@ -22,11 +22,8 @@ make_control_sites <- function(sites_tx, annot, per_site = 10, min_shift = 30,
   check_annot(annot, "tx_info")
   tx_info <- annot$tx_info
 
-  absent <- setdiff(c("site_id", "transcript_id", "tx_pos", "cds_pos", "region"), colnames(sites_tx))
-  if (length(absent) > 0) {
-    stop("Column(s) missing in 'sites_tx': ", paste(absent, collapse = ", "),
-         ". Use map_sites_to_transcripts() with tx_info.", call. = FALSE)
-  }
+  check_columns(sites_tx, c("site_id", "transcript_id", "tx_pos", "cds_pos", "region"),
+                "sites_tx", "map_sites_to_transcripts")
   cds <- sites_tx[sites_tx$region == "CDS", , drop = FALSE]
   if (nrow(cds) == 0) stop("There are no sites in the CDS", call. = FALSE)
 

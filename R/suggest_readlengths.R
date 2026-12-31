@@ -20,6 +20,8 @@
 #' @export
 suggest_readlengths <- function(qc, cutoff = NULL, n = NULL, contiguous = TRUE) {
 
+  check_columns(qc, c("sample_name", "readlength", "pct"), "qc", "readlength_distribution")
+
   # which method? decided by the argument the user gave
   if (!is.null(cutoff) && !is.null(n)) {
     stop("Please give either 'cutoff' (share of reads to cover) or 'n' (number of read lengths), not both.",

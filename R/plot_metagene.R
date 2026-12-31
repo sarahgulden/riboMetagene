@@ -35,13 +35,8 @@ plot_metagene <- function(corrected, features = NULL, readlengths = NULL,
   value <- match.arg(value)
   legend_key <- match.arg(legend_key)
 
-  needed <- unique(c("sample_name", "feature", "readlength", "position_corrected", value,
-                     color_by, facet_by))
-  absent <- setdiff(needed, colnames(corrected))
-  if (length(absent) > 0) {
-    stop("Column(s) not found in `corrected`: ", paste(absent, collapse = ", "),
-         ". Did you pass `samples`?", call. = FALSE)
-  }
+  check_columns(corrected, c("sample_name", "feature", "readlength", "position_corrected", value),
+                "corrected", "apply_psite_correction", own = c(color_by, facet_by))
   if (length(color_by) > 1) stop("color_by has to be a single column", call. = FALSE)
 
   d <- corrected[!is.na(corrected$position_corrected), ]

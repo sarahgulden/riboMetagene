@@ -33,15 +33,12 @@ transcript_dominance <- function(rc = NULL, rc_rna = NULL, annot = NULL, n = 10,
   if (is.null(rc) && is.null(rc_rna)) {
     stop("Give rc (Ribo-seq), rc_rna (RNA-seq) or both.", call. = FALSE)
   }
-  need <- c("sample_name", "transcript_id", "region", "n")
-  for (arg in c("rc", "rc_rna")) {
-    x <- get(arg)
-    if (!is.null(x) && (!is.data.frame(x) || !all(need %in% colnames(x)))) {
-      stop("'", arg, "' has to be the table from region_counts()",
-           if (arg == "rc_rna") " (if you passed annot as the second argument: use annot = annot)" else "",
-           ".", call. = FALSE)
-    }
+  if ("tx_info" %in% names(rc_rna)) {
+    stop("The second argument is 'rc_rna'. Give the annotation by name: annot = annot", call. = FALSE)
   }
+  need <- c("sample_name", "transcript_id", "region", "n")
+  if (!is.null(rc))     check_columns(rc, need, "rc", "region_counts")
+  if (!is.null(rc_rna)) check_columns(rc_rna, need, "rc_rna", "region_counts")
   if (!is.null(annot)) {
     check_annot(annot, "tx_info")
     tx_info <- annot$tx_info

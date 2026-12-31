@@ -19,13 +19,8 @@
 plot_density <- function(dens, group_by = "sample_name", regions = c("5UTR", "3UTR"),
                          shape_by = NULL) {
 
-  need <- c("region", "relative_to_cds", "assay", group_by, shape_by)
-  miss <- setdiff(need, colnames(dens))
-  if (length(miss) > 0) {
-    stop("Column(s) missing in 'dens': ", paste(miss, collapse = ", "),
-         ". 'dens' has to be the table from ribosome_density() (with `samples`, ",
-         "if you use group_by or shape_by).", call. = FALSE)
-  }
+  check_columns(dens, c("region", "relative_to_cds", "assay"), "dens", "ribosome_density",
+                own = c(group_by, shape_by))
   d <- dens[dens$region %in% regions, ]
   if (nrow(d) == 0) stop("No rows for the regions: ", paste(regions, collapse = ", "), call. = FALSE)
   d$group  <- group_factor(d, group_by)

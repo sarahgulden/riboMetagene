@@ -43,11 +43,7 @@ ribosome_density <- function(rc, rc_rna = NULL, samples = NULL, pair_col = "rna_
 # Density of one region_counts() table (one assay)
 density_one <- function(rc, min_cds_counts, assay, verbose) {
   core <- c("sample_name", "transcript_id", "region", "region_length", "n")
-  miss <- setdiff(core, colnames(rc))
-  if (length(miss) > 0) {
-    stop("The table has to come from region_counts(). Missing column(s): ",
-         paste(miss, collapse = ", "), call. = FALSE)
-  }
+  check_columns(rc, core, if (assay == "RNA") "rc_rna" else "rc", "region_counts")
   extra <- setdiff(colnames(rc), core)
 
   parts  <- list()

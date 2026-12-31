@@ -57,10 +57,8 @@ build_signal_df_sites <- function(mapped, sites_tx, annot, readlengths,
 
   if (is.data.frame(mapped)) stop("'mapped' has to be a named list with one table per sample")
   check_samples(samples, names(mapped))
-  absent <- setdiff(c("site_id", "transcript_id", "tx_pos"), colnames(sites_tx))
-  if (length(absent) > 0) {
-    stop("Column(s) missing in 'sites_tx': ", paste(absent, collapse = ", "), call. = FALSE)
-  }
+  check_columns(sites_tx, c("site_id", "transcript_id", "tx_pos"), "sites_tx",
+                "map_sites_to_transcripts")
   if (!is.numeric(min_nonzero) || length(min_nonzero) != 1 || min_nonzero < 1) {
     stop("'min_nonzero' has to be a single number >= 1")
   }

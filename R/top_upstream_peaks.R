@@ -19,11 +19,8 @@
 top_upstream_peaks <- function(signal_df, n = 3, value = c("signal", "raw_count"),
                                offset_by = NULL, from = NULL) {
   value <- match.arg(value)
-  needed <- c("feature", "readlength", "position", value, "sample_name", offset_by)
-  missing_cols <- setdiff(needed, colnames(signal_df))
-  if (length(missing_cols) > 0) {
-    stop("Column(s) not found in signal_df: ", paste(missing_cols, collapse = ", "), call. = FALSE)
-  }
+  check_columns(signal_df, c("sample_name", "feature", "readlength", "position", value),
+                "signal_df", "build_signal_df_tx", own = offset_by)
 
   d <- signal_df[signal_df$feature == "start" & signal_df$position < 0, , drop = FALSE]
   if (!is.null(from)) d <- d[d$position >= from, , drop = FALSE]

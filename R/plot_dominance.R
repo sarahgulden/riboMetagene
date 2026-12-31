@@ -16,12 +16,8 @@
 #' @export
 plot_dominance <- function(dom, group_by = "sample_name", shape_by = NULL) {
 
-  need <- c("top1_share", "top_n_share", "n_top", group_by, shape_by)
-  miss <- setdiff(need, colnames(dom))
-  if (length(miss) > 0) {
-    stop("'dom' has to be the table from transcript_dominance() (what = \"summary\"). Missing column(s): ",
-         paste(miss, collapse = ", "), call. = FALSE)
-  }
+  check_columns(dom, c("top1_share", "top_n_share", "n_top"), "dom",
+                "transcript_dominance(what = \"summary\")", own = c(group_by, shape_by))
 
   # x position and shape are groups, also if the columns hold numbers (months, replicate)
   dom$group <- group_factor(dom, group_by)
