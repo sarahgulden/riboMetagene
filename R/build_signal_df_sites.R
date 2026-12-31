@@ -95,9 +95,6 @@ build_signal_df_sites <- function(mapped, sites_tx, annot, readlengths,
   }
   win_len   <- upstream + core + downstream
   positions <- seq(-upstream, length.out = win_len)
-  # threshold for normalize_mat() halfway between min_nonzero and min_nonzero - 1 positions,
-  # so that it removes nothing more than the min_nonzero filter
-  thr_pass  <- 1 - (min_nonzero - 0.5) / win_len
 
   # 1. sites whose whole window lies inside the transcript
   i       <- match(sites_tx$transcript_id, tx_info$transcript_id)
@@ -156,21 +153,19 @@ build_signal_df_sites <- function(mapped, sites_tx, annot, readlengths,
 
     for (rl in readlengths) {
       mat   <- mats[[as.character(rl)]]
-      label <- paste(u, set, rl, sep = " | ")
 
       # keep sites with reads at enough positions
       keep_rows <- which(rowSums(mat > 0) >= min_nonzero)
       mat <- mat[keep_rows, , drop = FALSE]
       if (nrow(mat) == 0) next
 
-      mat_norm <- normalize_mat(mat, threshold = thr_pass, label = label, verbose = FALSE)
-      if (is.null(mat_norm) || nrow(mat_norm) == 0) next
-      kept_tab[u, as.character(rl)] <- nrow(mat_norm)
+      mat_norm <- normalize_mat(mat)
+      kept_tab[u, as.character(rl)] <- nrow(mat)
 
       all_rows[[paste(u, rl)]] <- data.frame(
         sample_name = u, feature = feature, set = set, readlength = rl,
         position = positions, signal = colMeans(mat_norm),
-        n_sites = nrow(mat_norm),
+        n_sites = nrow(mat),
         n_transcripts = length(unique(s$transcript_id[keep_rows])),
         n_samples = length(units[[u]]),
         raw_count = colSums(mat),

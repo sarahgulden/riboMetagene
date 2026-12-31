@@ -5,7 +5,7 @@
 \title{Translation efficiency (TE) per transcript}
 \usage{
 translation_efficiency(
-  rc_ribo,
+  rc,
   rc_rna,
   samples,
   pair_col = "rna_sample",
@@ -14,7 +14,7 @@ translation_efficiency(
 )
 }
 \arguments{
-\item{rc_ribo}{The table from region_counts() of the Ribo-seq data (psite = TRUE)}
+\item{rc}{The table from region_counts() of the Ribo-seq data (psite = TRUE)}
 
 \item{rc_rna}{The table from region_counts() of the RNA-seq data (psite = FALSE)}
 

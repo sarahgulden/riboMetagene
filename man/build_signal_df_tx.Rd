@@ -12,7 +12,6 @@ build_signal_df_tx(
   upstream = c(start = 25, stop = 50),
   downstream = c(start = 25, stop = 10),
   min_nonzero = 3,
-  threshold = NULL,
   common_set = FALSE,
   samples = NULL,
   verbose = TRUE
@@ -36,10 +35,6 @@ Same as \code{upstream}, e.g. c(start = 100, stop = 25)}
 
 \item{min_nonzero}{A site (one transcript's window) is kept if it has reads at
 at least this many positions. The meaning does not depend on the window length.}
-
-\item{threshold}{Old way to filter: maximum share of zero positions per site. If it
-is not NULL it replaces \code{min_nonzero}. Its meaning changes with the window length
-(0.95 means 3 of 53 positions, but 7 of 128).}
 
 \item{common_set}{If TRUE, use only transcripts that are valid for all requested features,
 so start and stop profiles come from the same genes}

@@ -22,8 +22,6 @@
 #' @param features "start", "stop" or both. "start" is always needed for the offsets.
 #' @param upstream,downstream Nucleotides before and after the codon in the profiles. One number
 #'   for both codons, or a named vector, e.g. upstream = c(start = 25, stop = 100)
-#' @param threshold Old way to filter, passed to build_signal_df_tx(): maximum share of zero
-#'   positions per site. If it is set, it replaces `min_nonzero`
 #' @param min_nonzero A site is kept if its window has reads at at least this many positions
 #'   (default 3), whatever the window length
 #' @param common_set Passed to build_signal_df_tx()
@@ -46,7 +44,7 @@ metagene_pipeline <- function(counts, annot, readlengths, samples = NULL,
                               features = c("start", "stop"),
                               upstream = c(start = 25, stop = 50),
                               downstream = c(start = 25, stop = 10),
-                              min_nonzero = 3, threshold = NULL, common_set = FALSE,
+                              min_nonzero = 3, common_set = FALSE,
                               skip_codons = 5, trim_edges = TRUE,
                               keep_mapped = FALSE) {
 
@@ -84,7 +82,7 @@ metagene_pipeline <- function(counts, annot, readlengths, samples = NULL,
   say("##### Step 2/5: signal profiles #####\n")
   signal_df <- build_signal_df_tx(mapped, annot, readlengths = readlengths,
                                   features = features, upstream = upstream,
-                                  downstream = downstream, min_nonzero = min_nonzero, threshold = threshold,
+                                  downstream = downstream, min_nonzero = min_nonzero,
                                   common_set = common_set, samples = samples)
 
   # 3. P-site offsets (the samples vote; shared, per group or per sample)

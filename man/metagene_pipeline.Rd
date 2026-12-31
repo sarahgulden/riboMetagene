@@ -17,7 +17,6 @@ metagene_pipeline(
   upstream = c(start = 25, stop = 50),
   downstream = c(start = 25, stop = 10),
   min_nonzero = 3,
-  threshold = NULL,
   common_set = FALSE,
   skip_codons = 5,
   trim_edges = TRUE,
@@ -51,9 +50,6 @@ for both codons, or a named vector, e.g. upstream = c(start = 25, stop = 100)}
 
 \item{min_nonzero}{A site is kept if its window has reads at at least this many positions
 (default 3), whatever the window length}
-
-\item{threshold}{Old way to filter, passed to build_signal_df_tx(): maximum share of zero
-positions per site. If it is set, it replaces \code{min_nonzero}}
 
 \item{common_set}{Passed to build_signal_df_tx()}
 

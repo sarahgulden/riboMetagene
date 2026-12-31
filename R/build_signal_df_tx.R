@@ -18,9 +18,6 @@
 #'   Same as `upstream`, e.g. c(start = 100, stop = 25)
 #' @param min_nonzero A site (one transcript's window) is kept if it has reads at
 #'   at least this many positions. The meaning does not depend on the window length.
-#' @param threshold Old way to filter: maximum share of zero positions per site. If it
-#'   is not NULL it replaces `min_nonzero`. Its meaning changes with the window length
-#'   (0.95 means 3 of 53 positions, but 7 of 128).
 #' @param common_set If TRUE, use only transcripts that are valid for all requested features,
 #'   so start and stop profiles come from the same genes
 #' @param samples Optional data frame with sample_name plus experiment columns to add
@@ -35,7 +32,7 @@ build_signal_df_tx <- function(mapped, annot, readlengths,
                                features = c("start", "stop"),
                                upstream = c(start = 25, stop = 50),
                                downstream = c(start = 25, stop = 10),
-                               min_nonzero = 3, threshold = NULL,
+                               min_nonzero = 3,
                                common_set = FALSE, samples = NULL, verbose = TRUE) {
 
 
@@ -68,23 +65,9 @@ build_signal_df_tx <- function(mapped, annot, readlengths,
                         positions = seq(-up, length.out = len))
   }
 
-  # Filter rule. normalize_mat() only knows a share of zero positions. We do the
-  # "at least min_nonzero positions with reads" filter ourselves and pass a threshold
-  # that lies halfway between "min_nonzero" and "min_nonzero - 1" non-zero positions,
-  # so that normalize_mat() removes nothing more. It depends on the window length.
-  if (is.null(threshold)) {
-    if (!is.numeric(min_nonzero) || length(min_nonzero) != 1 || min_nonzero < 1) {
-      stop("'min_nonzero' has to be a single number >= 1")
-    }
-    min_n <- min_nonzero
-  } else {
-    min_n <- 0                                         # old behaviour: normalize_mat() decides
+  if (!is.numeric(min_nonzero) || length(min_nonzero) != 1 || min_nonzero < 1) {
+    stop("'min_nonzero' has to be a single number >= 1")
   }
-  thr_pass <- function(len) {
-    if (is.null(threshold)) 1 - (min_nonzero - 0.5) / len else threshold
-  }
-
-  rule <- if (min_n > 0) paste0("reads at >= ", min_n, " positions") else paste0("zero share < ", threshold)
 
   # 1. sites whose whole window lies inside the transcript structure
   #    start: needs `upstream` nt of 5' UTR and `downstream` nt of CDS after the codon
@@ -157,27 +140,18 @@ build_signal_df_tx <- function(mapped, annot, readlengths,
         # matrix: rows = sites, columns = positions in the window, values = 5' end counts
         mat <- matrix(0, nrow = nrow(s), ncol = w$len)
         mat[cbind(t_rl$row, t_rl$col)] <- t_rl$count
-        label <- paste(name, feat, rl, sep = " | ")
 
         # keep sites with reads at enough positions (independent of the window length)
-        mat <- mat[rowSums(mat > 0) >= max(min_n, 1), , drop = FALSE]
+        mat <- mat[rowSums(mat > 0) >= min_nonzero, , drop = FALSE]
         if (nrow(mat) == 0) next
 
-        mat_norm <- normalize_mat(mat, threshold = thr_pass(w$len), label = label, verbose = FALSE)
-        n_kept   <- if (is.null(mat_norm)) 0 else nrow(mat_norm)
-        if (n_kept == 0) next
-        kept_tab[[feat]][name, as.character(rl)] <- n_kept
-
-        # with min_nonzero, normalize_mat() must not remove any site
-        if (min_n > 0 && n_kept != nrow(mat)) {
-          warning("normalize_mat() removed sites that min_nonzero kept: n_sites and raw_count ",
-                  "may not match (", label, ")")
-        }
+        mat_norm <- normalize_mat(mat)
+        kept_tab[[feat]][name, as.character(rl)] <- nrow(mat)
 
         all_rows[[paste(name, feat, rl)]] <- data.frame(
           sample_name = name, feature = feat, readlength = rl,
           position = w$positions, signal = colMeans(mat_norm),
-          n_sites = nrow(mat_norm), raw_count = colSums(mat),
+          n_sites = nrow(mat), raw_count = colSums(mat),
           stringsAsFactors = FALSE
         )
       }
@@ -189,7 +163,7 @@ build_signal_df_tx <- function(mapped, annot, readlengths,
   # one table per feature: rows = samples, columns = read lengths
   if (verbose) {
     n_window <- vapply(sites, nrow, integer(1))
-    say("\nSites kept per sample and read length (", rule, ")\n", sep = "")
+    say("\nSites kept per sample and read length (reads at >= ", min_nonzero, " positions)\n", sep = "")
     for (feat in names(sites)) {
       m <- kept_tab[[feat]]
       rownames(m) <- shorten_names(rownames(m))

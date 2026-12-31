@@ -5,7 +5,7 @@
 #' sample is compared with its partner RNA-seq sample (a column of the sample table).
 #' A transcript gets a TE only if it has at least min_counts in both samples.
 #'
-#' @param rc_ribo The table from region_counts() of the Ribo-seq data (psite = TRUE)
+#' @param rc The table from region_counts() of the Ribo-seq data (psite = TRUE)
 #' @param rc_rna The table from region_counts() of the RNA-seq data (psite = FALSE)
 #' @param samples Sample table of the Ribo-seq samples: sample_name, the column with the
 #'   name of the partner RNA-seq sample (pair_col), and your experiment columns
@@ -18,12 +18,12 @@
 #'   rna_sample, transcript_id, ribo_n, rna_n (counts in the CDS), ribo_cpm, rna_cpm, te,
 #'   log2_te (NA if a count is below min_counts) and the experiment columns of samples.
 #' @export
-translation_efficiency <- function(rc_ribo, rc_rna, samples, pair_col = "rna_sample",
+translation_efficiency <- function(rc, rc_rna, samples, pair_col = "rna_sample",
                                    min_counts = 10, verbose = TRUE) {
 
 
   need <- c("sample_name", "transcript_id", "region", "n")
-  check_columns(rc_ribo, need, "rc_ribo", "region_counts")
+  check_columns(rc, need, "rc", "region_counts")
   check_columns(rc_rna, need, "rc_rna", "region_counts")
   if (!all(c("sample_name", pair_col) %in% colnames(samples))) {
     stop("'samples' needs the columns sample_name and ", pair_col,
@@ -31,7 +31,7 @@ translation_efficiency <- function(rc_ribo, rc_rna, samples, pair_col = "rna_sam
   }
 
   #CDS counts only
-  ribo <- rc_ribo[rc_ribo$region == "CDS", c("sample_name", "transcript_id", "n")]
+  ribo <- rc[rc$region == "CDS", c("sample_name", "transcript_id", "n")]
   rna  <- rc_rna[rc_rna$region == "CDS",  c("sample_name", "transcript_id", "n")]
   colnames(ribo)[3] <- "ribo_n"
 
