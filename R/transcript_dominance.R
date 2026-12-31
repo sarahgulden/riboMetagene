@@ -23,7 +23,7 @@
 #'   cds_counts, top1_transcript_id, top1_share (percent of the CDS counts), top_n_share (percent
 #'   in the n most abundant transcripts), plus top1_gene_id and the experiment columns if given.
 #'   what = "top": sample_name, assay, rank, transcript_id, n (counts), share (percent) and cumulative_share
-#'   (added percentage of the top transcripts), plus gene_id if annot is given
+#'   (added percentage of the top transcripts), plus gene_id and the experiment columns if given
 #' @export
 transcript_dominance <- function(rc = NULL, rc_rna = NULL, annot = NULL, n = 10,
                                  what = c("summary", "top"), samples = NULL,
@@ -55,17 +55,6 @@ transcript_dominance <- function(rc = NULL, rc_rna = NULL, annot = NULL, n = 10,
   if (what == "summary") {
     res <- do.call(rbind, lapply(parts, function(p) p$summary))
     if (!is.null(annot)) res$top1_gene_id <- tx_info$gene_id[match(res$top1_transcript_id, tx_info$transcript_id)]
-    if (!is.null(samples)) {
-      # same lookup as in ribosome_density(): the RNA-seq samples get the columns of their Ribo-seq pair
-      lib <- library_table(samples, pair_col, rna = !is.null(rc_rna))
-      idx <- match(paste(res$assay, res$sample_name), paste(lib$assay, lib$library))
-      if (anyNA(idx)) {
-        stop("Not in 'samples': ", paste(unique(res$sample_name[is.na(idx)]), collapse = ", "),
-             call. = FALSE)
-      }
-      ex  <- setdiff(colnames(lib), c("library", "assay"))
-      res <- cbind(res, lib[idx, ex, drop = FALSE])
-    }
     if (verbose) {
       message("Share of the CDS counts in the most abundant transcript (top1_share) and in the ",
               n, " most abundant transcripts (top_n_share)")
@@ -75,7 +64,7 @@ transcript_dominance <- function(rc = NULL, rc_rna = NULL, annot = NULL, n = 10,
     if (!is.null(annot)) res$gene_id <- tx_info$gene_id[match(res$transcript_id, tx_info$transcript_id)]
   }
   rownames(res) <- NULL
-  res
+  add_pair_columns(res, samples, pair_col)
 }
 
 # internal: the summary and the top table of one count table (one assay)

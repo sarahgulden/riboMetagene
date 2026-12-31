@@ -1,27 +1,3 @@
-# Sample table -> one row per library (Ribo-seq and RNA-seq below each other).
-# The RNA-seq rows get the experiment columns (tissue, months, ...) of their Ribo-seq pair.
-# Columns: library, assay ("Ribo" / "RNA"), then all experiment columns of 'samples'.
-# @noRd
-library_table <- function(samples, pair_col = "rna_sample", rna = TRUE) {
-  samples <- as.data.frame(samples)
-  if (!"sample_name" %in% colnames(samples)) {
-    stop("'samples' needs the column 'sample_name'.", call. = FALSE)
-  }
-  extra <- samples[, setdiff(colnames(samples), c("sample_name", pair_col)), drop = FALSE]
-  rownames(extra) <- NULL
-  ribo <- cbind(data.frame(library = as.character(samples$sample_name), assay = "Ribo",
-                           stringsAsFactors = FALSE), extra)
-  if (!rna) return(ribo)
-
-  if (!pair_col %in% colnames(samples)) {
-    stop("'samples' needs the column '", pair_col, "' with the name of the paired RNA-seq sample.",
-         call. = FALSE)
-  }
-  rna_tab <- cbind(data.frame(library = as.character(samples[[pair_col]]), assay = "RNA",
-                              stringsAsFactors = FALSE), extra)
-  rbind(ribo, rna_tab)
-}
-
 # One label per group (several columns are pasted together, e.g. "Kidney_3") as a factor.
 # The levels follow the group columns: numbers are sorted as numbers, factors keep their order.
 # Without group columns, all rows are in one group called "all samples".
@@ -67,5 +43,33 @@ add_sample_columns <- function(df, samples) {
          paste(clash, collapse = ", "), call. = FALSE)
   }
   df[extra] <- samples[match(df$sample_name, samples$sample_name), extra, drop = FALSE]
+  df
+}
+
+# Like add_sample_columns(), for a result with Ribo-seq and RNA-seq rows (column 'assay'): every
+# RNA-seq sample gets the experiment columns of its Ribo-seq partner (samples[[pair_col]])
+# @noRd
+add_pair_columns <- function(df, samples, pair_col = "rna_sample") {
+  if (is.null(samples)) return(df)
+  check_samples(samples, character(0))                       # only: is there a column sample_name?
+  is_rna <- df$assay == "RNA"
+  if (any(is_rna) && !pair_col %in% colnames(samples)) {
+    stop("'samples' needs the column '", pair_col, "' with the name of the paired RNA-seq sample.",
+         call. = FALSE)
+  }
+
+  # the Ribo-seq sample that every row belongs to (for a Ribo-seq row: the sample itself)
+  own  <- as.character(df$sample_name)
+  ribo <- own
+  ribo[is_rna] <- as.character(samples$sample_name)[match(own[is_rna], samples[[pair_col]])]
+  if (anyNA(ribo)) {
+    stop("These RNA-seq samples are missing in samples$", pair_col, ": ",
+         paste(unique(own[is.na(ribo)]), collapse = ", "), call. = FALSE)
+  }
+
+  # look up the columns with the Ribo-seq name, then put the own name back
+  df$sample_name <- ribo
+  df <- add_sample_columns(df, samples[, setdiff(colnames(samples), pair_col), drop = FALSE])
+  df$sample_name <- own
   df
 }

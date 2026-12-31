@@ -37,16 +37,7 @@ ribosome_density <- function(rc, rc_rna = NULL, samples = NULL, pair_col = "rna_
     rna <- density_one(rc_rna, min_cds_counts, "RNA", verbose)
     out <- rbind(out, rna[, core])
   }
-  lib <- library_table(samples, pair_col, rna = !is.null(rc_rna))
-  idx <- match(paste(out$assay, out$sample_name), paste(lib$assay, lib$library))
-  if (anyNA(idx)) {
-    stop("Not in 'samples': ", paste(unique(out$sample_name[is.na(idx)]), collapse = ", "),
-         call. = FALSE)
-  }
-  ex  <- setdiff(colnames(lib), c("library", "assay"))
-  out <- cbind(out, lib[idx, ex, drop = FALSE])
-  rownames(out) <- NULL
-  out
+  add_pair_columns(out, samples, pair_col)
 }
 
 # Density of one region_counts() table (one assay)

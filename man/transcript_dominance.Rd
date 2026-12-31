@@ -42,7 +42,7 @@ what = "summary": a data.frame with one row per sample: sample_name, assay, n_to
 cds_counts, top1_transcript_id, top1_share (percent of the CDS counts), top_n_share (percent
 in the n most abundant transcripts), plus top1_gene_id and the experiment columns if given.
 what = "top": sample_name, assay, rank, transcript_id, n (counts), share (percent) and cumulative_share
-(added percentage of the top transcripts), plus gene_id if annot is given
+(added percentage of the top transcripts), plus gene_id and the experiment columns if given
 }
 \description{
 For every sample, the share of the CDS counts that lies in the most abundant transcript and in

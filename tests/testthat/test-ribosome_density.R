@@ -45,5 +45,5 @@ test_that("ribosome_density gives clear errors", {
   expect_error(ribosome_density(rc_ribo, rc_rna, verbose = FALSE), "needs 'samples'")
   expect_error(ribosome_density(data.frame(a = 1), verbose = FALSE), "region_counts")
   bad <- smp; bad$sample_name[2] <- "zz"
-  expect_error(ribosome_density(rc_ribo, rc_rna, bad, verbose = FALSE), "Not in 'samples'")
+  expect_error(ribosome_density(rc_ribo, rc_rna, bad, verbose = FALSE), "missing in 'samples': s2")
 })

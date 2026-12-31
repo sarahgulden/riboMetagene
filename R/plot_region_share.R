@@ -38,14 +38,7 @@ plot_region_share <- function(rc, rc_rna = NULL, samples = NULL, group_by = "sam
   } else {
     d <- tag(rc, "Ribo")
     if (!is.null(rc_rna)) d <- rbind(d, tag(rc_rna, "RNA"))
-    lib <- library_table(samples, pair_col, rna = !is.null(rc_rna))
-    idx <- match(paste(d$assay, d$sample_name), paste(lib$assay, lib$library))
-    if (anyNA(idx)) {
-      stop("Not in 'samples': ", paste(unique(d$sample_name[is.na(idx)]), collapse = ", "),
-           call. = FALSE)
-    }
-    ex <- setdiff(colnames(lib), c("library", "assay"))
-    d  <- cbind(d, lib[idx, ex, drop = FALSE])
+    d <- add_pair_columns(d, samples, pair_col)
   }
   miss <- setdiff(c("region", "n", group_by), colnames(d))
   if (length(miss) > 0) {

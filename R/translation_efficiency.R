@@ -73,18 +73,8 @@ translation_efficiency <- function(rc_ribo, rc_rna, samples, pair_col = "rna_sam
                   "ribo_cpm", "rna_cpm", "te", "log2_te")]
   rownames(out) <- NULL
 
-  #experiment columns of the sample table (same lookup as in ribosome_density())
-  lib <- library_table(samples, pair_col, rna = FALSE)          # only the Ribo-seq libraries are needed
-  idx <- match(paste("Ribo", out$sample_name), paste(lib$assay, lib$library))
-  if (anyNA(idx)) {
-    stop("Not in 'samples': ", paste(unique(out$sample_name[is.na(idx)]), collapse = ", "),
-         call. = FALSE)
-  }
-  ex  <- setdiff(colnames(lib), c("library", "assay", "sample_name", "rna_sample", pair_col))
-  if (length(ex) > 0) {
-    out <- cbind(out, lib[idx, ex, drop = FALSE])
-    rownames(out) <- NULL
-  }
+  #experiment columns of the sample table (every row belongs to a Ribo-seq sample)
+  out <- add_sample_columns(out, samples[, setdiff(colnames(samples), pair_col), drop = FALSE])
 
   if (verbose) {
     n_te   <- tapply(!is.na(out$te), out$sample_name, sum)
