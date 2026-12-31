@@ -25,13 +25,8 @@ map_to_transcripts <- function(counts, annot, strand = c("same", "reverse"), ver
   strand <- match.arg(strand)
   check_annot(annot, "exons_tx")
 
-  # 1. one GRanges with all exons (named by transcript ID, in 5'->3' order within a transcript)
-  ex <- unlist(annot$exons_tx)
-
-  # 2. for every exon: nucleotides of its transcript that come before it
-  #    (cumulative exon width within the transcript, minus the exon's own width)
-  tx_offset <- as.integer(stats::ave(BiocGenerics::width(ex), names(ex),
-                              FUN = function(w) cumsum(w) - w))
+  # 1. all exons, and the number of transcript nucleotides before each exon
+  exons <- exon_offsets(annot$exons_tx)
 
   # a single table is handled like a list with one sample, and returned as a table
   single <- is.data.frame(counts)
@@ -40,14 +35,14 @@ map_to_transcripts <- function(counts, annot, strand = c("same", "reverse"), ver
     stop("A list of count tables has to be named (the names are the sample names).", call. = FALSE)
   }
 
-  # 3. map the samples one after the other
+  # 2. map the samples one after the other
   n_samples <- length(counts)
   pb <- if (verbose && n_samples > 1) utils::txtProgressBar(min = 0, max = n_samples, style = 3) else NULL
   result <- list()
   report <- list()
   for (i in seq_len(n_samples)) {
     name <- names(counts)[i]
-    one  <- map_one_sample(counts[[i]], ex, tx_offset, strand, name)
+    one  <- map_one_sample(counts[[i]], exons, strand, name)
     result[[name]] <- one$table
     report[[name]] <- one$report
     if (!is.null(pb)) utils::setTxtProgressBar(pb, i)
@@ -55,7 +50,7 @@ map_to_transcripts <- function(counts, annot, strand = c("same", "reverse"), ver
   }
   if (!is.null(pb)) close(pb)
 
-  # 4. mapping report: one row per sample
+  # 3. mapping report: one row per sample
   report <- do.call(rbind, unname(report))
   rownames(report) <- names(counts)
   if (verbose) print_mapping_report(report, strand)
@@ -70,12 +65,12 @@ map_to_transcripts <- function(counts, annot, strand = c("same", "reverse"), ver
 }
 
 # internal: map the 5' end table of one sample; returns the mapped table and a one-row report
-map_one_sample <- function(tab, ex, tx_offset, strand, name) {
+map_one_sample <- function(tab, exons, strand, name) {
 
   total <- sum(tab$count)
 
   # keep only 5' ends on chromosomes/scaffolds that the annotation knows
-  known <- tab$chr %in% GenomeInfoDb::seqlevels(ex)
+  known <- tab$chr %in% GenomeInfoDb::seqlevels(exons$ex)
   if (!any(known)) {
     stop("None of the chromosome names in the count table are in the annotation (sample: ", name, "). ",
          "Do both use the same naming (e.g. 'chr1' vs '1')?", call. = FALSE)
@@ -87,28 +82,13 @@ map_one_sample <- function(tab, ex, tx_offset, strand, name) {
   st <- tab$strand
   if (strand == "reverse") st <- ifelse(st == "+", "-", ifelse(st == "-", "+", st))
 
-  # one 1 nt range per row, with exactly the same chromosome list as the exons
-  gr <- GenomicRanges::GRanges(
-    seqnames = factor(tab$chr, levels = GenomeInfoDb::seqlevels(ex)),
-    ranges   = IRanges::IRanges(start = tab$pos, width = 1),
-    strand   = st
-  )
-
-  # which exon contains each 5' end? (strand-aware: only exons on the same strand match)
-  hits <- IRanges::findOverlaps(gr, ex)
-  q <- S4Vectors::queryHits(hits)      # row of the count table
-  s <- S4Vectors::subjectHits(hits)    # exon
-
-  # position inside the exon, counted from the exon's 5' end:
-  # the left end on the + strand, the right end on the - strand
-  on_minus    <- as.character(BiocGenerics::strand(ex))[s] == "-"
-  pos_in_exon <- ifelse(on_minus,
-                        BiocGenerics::end(ex)[s] - tab$pos[q] + 1L,
-                        tab$pos[q] - BiocGenerics::start(ex)[s] + 1L)
+  # position of every 5' end on the transcripts (only exons on the same strand match)
+  hit <- genome_to_tx(tab$chr, tab$pos, st, exons)
+  q   <- hit$row                       # row of the count table
 
   out <- data.frame(
-    transcript_id = names(ex)[s],
-    tx_pos        = tx_offset[s] + pos_in_exon,
+    transcript_id = hit$transcript_id,
+    tx_pos        = hit$tx_pos,
     readlength    = tab$readlength[q],
     count         = tab$count[q],
     stringsAsFactors = FALSE

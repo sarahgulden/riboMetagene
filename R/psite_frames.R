@@ -28,32 +28,16 @@ psite_frames <- function(mapped, annot, offsets, skip_codons = 5, samples = NULL
     if (!is.null(pb)) utils::setTxtProgressBar(pb, i)    # move the bar to sample i
     tab <- mapped[[i]]
 
-    # 1. offset of the read length and transcript info of every row; drop rows without them
-    off_s <- offsets_for_sample(offsets, name, samples)      # shared, per-group or per-sample offsets
-    off   <- off_s$peak_position[match(tab$readlength, off_s$readlength)]
-    r   <- match(tab$transcript_id, tx_info$transcript_id)   # row of the transcript in tx_info
-    ok  <- !is.na(off) & !is.na(r)
-    tab <- tab[ok, ]
-    off <- off[ok]
-    r   <- r[ok]
+    # P-site of every 5' end; keep those in the CDS, without the first and last codons
+    v    <- psite_positions(tab, tx_info, offsets, name, samples)
+    keep <- in_counted_cds(v, tx_info, skip_codons)
+    if (!any(keep)) { say("\n", name, ": no P-sites left, skipping\n", sep = ""); next }
 
-    # 2. P-site position on the transcript (the offset is negative, e.g. -12,
-    #    so subtracting it moves the 5' end 12 nt downstream)
-    psite   <- tab$tx_pos - off
-    cds_pos <- psite - tx_info$utr5_len[r]        # 1 = first nucleotide of the start codon
+    # frame of every P-site: 0 = first nucleotide of a codon
+    frame <- factor((v$cds_pos[keep] - 1) %% 3, levels = 0:2)
 
-    # 3. keep P-sites inside the CDS, without the first and last codons and the stop codon
-    #    (cds_len runs to the end of the stop codon)
-    keep    <- cds_pos > 3 * skip_codons & cds_pos <= tx_info$cds_len[r] - 3 - 3 * skip_codons
-    tab     <- tab[keep, ]
-    cds_pos <- cds_pos[keep]
-    if (nrow(tab) == 0) { say("\n", name, ": no P-sites left, skipping\n", sep = ""); next }
-
-    # 4. frame of every P-site: 0 = first nucleotide of a codon
-    frame <- factor((cds_pos - 1) %% 3, levels = 0:2)
-
-    # 5. count the P-sites per read length (rows) and frame (columns)
-    n <- tapply(tab$count, list(tab$readlength, frame), sum)
+    # count the P-sites per read length (rows) and frame (columns)
+    n <- tapply(v$count[keep], list(v$readlength[keep], frame), sum)
     n[is.na(n)] <- 0
 
     res <- data.frame(

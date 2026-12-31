@@ -79,7 +79,7 @@ region_profile <- function(mapped, annot, offsets, mapped_rna = NULL, samples = 
     lib     <- libs[i, ]
     is_ribo <- lib$assay == "Ribo"
     tab <- if (is_ribo) mapped[[lib$name]] else mapped_rna[[lib$name]]
-    v   <- fast_rows(tab, tx_info, offsets, lib$name, samples, is_ribo)
+    v   <- psite_positions(tab, tx_info, offsets, lib$name, samples, is_ribo)
     rm(tab)
     if (view == "metagene") {
       if (!is.null(transcripts)) v <- restrict_rows(v, use)
@@ -146,7 +146,7 @@ region_profile <- function(mapped, annot, offsets, mapped_rna = NULL, samples = 
         out[[paste(key, k)]] <- data.frame(
           group = group, assay = assay, transcript_id = tx$transcript_id, position = pos,
           cds_pos = cds_pos,
-          region = ifelse(cds_pos <= 0, "5UTR", ifelse(cds_pos > tx$cds_len, "3UTR", "CDS")),
+          region = region_names[region_of(cds_pos, tx$cds_len)],
           frame = factor((cds_pos - 1) %% 3, levels = 0:2),
           n = cnt,
           value = if (a$lib > 0) cnt / a$lib * 1e6 else rep(NA_real_, length(cnt)),
@@ -211,35 +211,6 @@ make_libs <- function(mapped, mapped_rna, samples, pool_by, pair_col) {
     libs$group <- group_factor(ex, pool_by)                          # RNA gets the group of its pair
   }
   libs
-}
-
-# P-site (Ribo-seq) or 5' end (psite = FALSE) of every row, as plain vectors (fast, little memory).
-# Same logic as region_counts(): rows without an offset or a transcript, and positions outside the
-# transcript, are dropped. region: 1 = 5' UTR, 2 = CDS, 3 = 3' UTR
-fast_rows <- function(tab, tx_info, offsets, name, samples, psite) {
-  r  <- match(tab$transcript_id, tx_info$transcript_id)      # row of the transcript in tx_info
-  ok <- !is.na(r)
-  if (psite) {
-    off_s <- offsets_for_sample(offsets, name, samples)
-    off   <- off_s$peak_position[match(tab$readlength, off_s$readlength)]
-    ok    <- ok & !is.na(off)
-  }
-  idx <- which(ok)
-  r   <- r[idx]
-  pos <- tab$tx_pos[idx]
-  if (psite) pos <- pos - off[idx]                            # P-site on the transcript
-  count <- tab$count[idx]
-  rm(idx)
-
-  on_tx <- which(pos >= 1 & pos <= tx_info$tx_length[r])
-  if (length(on_tx) < length(pos)) {
-    r <- r[on_tx]; pos <- pos[on_tx]; count <- count[on_tx]
-  }
-  cds_pos <- pos - tx_info$utr5_len[r]                        # 1 = first nucleotide of the start codon
-  region  <- rep.int(2L, length(r))
-  region[cds_pos <= 0] <- 1L
-  region[cds_pos > tx_info$cds_len[r]] <- 3L
-  list(r = r, pos = pos, cds_pos = cds_pos, region = region, count = count)
 }
 
 # keep only the rows of the transcripts in keep_r (rows of tx_info)

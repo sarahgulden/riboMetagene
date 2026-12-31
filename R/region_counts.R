@@ -59,38 +59,16 @@ region_counts <- function(mapped, annot, offsets = NULL, psite = TRUE, skip_codo
     if (!is.null(pb)) utils::setTxtProgressBar(pb, i)
     tab <- mapped[[i]]
 
-    # 1. offset of every row (0 without P-site shift) and transcript info; drop rows without them
-    if (psite) {
-      off_s <- offsets_for_sample(offsets, name, samples)
-      off   <- off_s$peak_position[match(tab$readlength, off_s$readlength)]
-    } else {
-      off <- rep(0, nrow(tab))
-    }
-    r   <- match(tab$transcript_id, tx_info$transcript_id)
-    ok  <- !is.na(off) & !is.na(r)
-    tab <- tab[ok, ]
-    off <- off[ok]
-    r   <- r[ok]
+    # P-site (or 5' end) and region of every row; in the CDS leave out the first and last codons
+    # and the stop codon (same rule as psite_frames())
+    v    <- psite_positions(tab, tx_info, offsets, name, samples, psite)
+    keep <- v$region != 2L | in_counted_cds(v, tx_info, skip_codons)
 
-    # 2. P-site on the transcript, and its position in the CDS (1 = first nucleotide of the start codon)
-    psite_pos <- tab$tx_pos - off
-    cds_pos   <- psite_pos - tx_info$utr5_len[r]
-    cds_len   <- tx_info$cds_len[r]
-
-    # 3. region of every position
-    region <- ifelse(cds_pos <= 0, "5UTR", ifelse(cds_pos > cds_len, "3UTR", "CDS"))
-
-    # 4. keep positions that lie on the transcript; in the CDS also leave out the
-    #    first and last codons and the stop codon (same rule as psite_frames())
-    on_tx   <- psite_pos >= 1 & psite_pos <= tx_info$tx_length[r]
-    cds_ok  <- region != "CDS" |
-      (cds_pos > 3 * skip_codons & cds_pos <= cds_len - 3 - 3 * skip_codons)
-    keep    <- on_tx & cds_ok
-
-    # 5. sum the counts per transcript and region, and put them into the template (zeros stay)
+    # sum the counts per transcript and region, and put them into the template (zeros stay)
     n_vec <- numeric(nrow(template))
     if (any(keep)) {
-      sums <- rowsum(tab$count[keep], paste(tab$transcript_id[keep], region[keep], sep = "|"))
+      sums <- rowsum(v$count[keep], paste(tx_info$transcript_id[v$r[keep]],
+                                         region_names[v$region[keep]], sep = "|"))
       idx  <- match(rownames(sums), template_key)
       good <- !is.na(idx)                       # regions without length are not in the template
       n_vec[idx[good]] <- sums[good, 1]

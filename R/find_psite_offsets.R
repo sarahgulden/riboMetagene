@@ -25,6 +25,8 @@ find_psite_offsets <- function(signal_df, offset_by = NULL) {
   start_df <- signal_df[signal_df$feature == "start" & signal_df$position < 0, ]
 
   # 1. every sample finds its highest peak per read length: its vote
+  #    (sorted by position, so that a tie goes to the more negative one)
+  start_df  <- start_df[order(start_df$position), ]
   peak_list <- split(start_df, start_df[c("sample_name", "readlength")])
   peaks <- do.call(rbind, lapply(peak_list, function(d) {
     if (nrow(d) == 0) return(NULL)
@@ -36,43 +38,16 @@ find_psite_offsets <- function(signal_df, offset_by = NULL) {
   say("Votes per read length (columns = peak position, values = number of samples):\n")
   say_table(table(peaks$readlength, peaks$position))
 
-  # 3. which samples share one set of offsets? (all, a group, or each sample alone)
-  grp <- if (is.null(offset_by)) {
-    rep("all", nrow(peaks))
-  } else {
-    do.call(paste, c(peaks[offset_by], sep = " | "))
-  }
+  # 3. offset of each read length (and group) = the position with the most votes
+  votes <- count_votes(peaks, offset_by)
+  out   <- votes[votes$winner, c("readlength", offset_by, "position")]
+  names(out)[names(out) == "position"] <- "peak_position"
+  out   <- out[do.call(order, unname(as.list(out[c(offset_by, "readlength")]))), ]
 
-  # 4. offset of each group and read length = the most common peak position among its votes
-  votes <- as.data.frame(table(grp = grp, readlength = peaks$readlength,
-                               position = peaks$position), stringsAsFactors = FALSE)
-  votes <- votes[votes$Freq > 0, ]
-  votes <- votes[order(votes$grp, as.numeric(votes$readlength), -votes$Freq,
-                       as.numeric(votes$position)), ]
-  best  <- votes[!duplicated(paste(votes$grp, votes$readlength)), ]
-
-  out <- data.frame(grp           = best$grp,
-                    readlength    = as.numeric(best$readlength),
-                    peak_position = as.numeric(best$position),
-                    stringsAsFactors = FALSE)
-
-  if (is.null(offset_by)) {
-    out$grp <- NULL
-    out <- out[order(out$readlength), ]
-  } else {
-    # bring the group columns back (tissue, library_prep, ...)
-    lookup <- unique(data.frame(grp = grp, peaks[, offset_by, drop = FALSE],
-                                stringsAsFactors = FALSE))
-    out <- merge(out, lookup, by = "grp")
-    out$grp <- NULL
-    out <- out[do.call(order, c(out[offset_by], list(out$readlength))),
-               c("readlength", offset_by, "peak_position")]
-
-    # with one sample per group this table would just repeat the one above
-    if (length(unique(grp)) < length(unique(peaks$sample_name))) {
-      say("Offsets per read length (columns = offset, values = number of groups with it):\n")
-      say_table(table(out$readlength, out$peak_position))
-    }
+  # with one sample per group this table would just repeat the one above
+  if (!is.null(offset_by) && nrow(unique(peaks[offset_by])) < length(unique(peaks$sample_name))) {
+    say("Offsets per read length (columns = offset, values = number of groups with it):\n")
+    say_table(table(out$readlength, out$peak_position))
   }
   rownames(out) <- NULL
 

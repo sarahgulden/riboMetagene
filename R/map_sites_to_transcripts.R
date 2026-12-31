@@ -65,11 +65,9 @@ map_sites_to_transcripts <- function(sites, annot, first_only = FALSE) {
   if (!"site_id" %in% colnames(sites)) sites$site_id <- paste0("site_", seq_len(nrow(sites)))
   if (anyDuplicated(sites$site_id)) stop("site_id has to be unique", call. = FALSE)
 
-  # 1. all exons in one GRanges (named by transcript, in 5'->3' order) and the number of
-  #    transcript nucleotides before each exon
-  ex <- unlist(exons_tx)
-  tx_offset <- as.integer(stats::ave(BiocGenerics::width(ex), names(ex),
-                                     FUN = function(w) cumsum(w) - w))
+  # 1. all exons, and the number of transcript nucleotides before each exon
+  exons <- exon_offsets(exons_tx)
+  ex    <- exons$ex
 
   # 2. keep sites on sequences that the annotation knows
   total <- nrow(sites)
@@ -81,32 +79,18 @@ map_sites_to_transcripts <- function(sites, annot, first_only = FALSE) {
   say("Skipping", sum(!known), "sites on sequences that are not in the annotation\n")
   sites <- sites[known, , drop = FALSE]
 
-  # 3. which exon contains each site? (strand-aware)
-  gr <- GenomicRanges::GRanges(
-    seqnames = factor(sites$chr, levels = GenomeInfoDb::seqlevels(ex)),
-    ranges   = IRanges::IRanges(start = sites$pos, width = 1),
-    strand   = sites$strand
-  )
-  hits <- IRanges::findOverlaps(gr, ex)
-  q <- S4Vectors::queryHits(hits)      # row of `sites`
-  s <- S4Vectors::subjectHits(hits)    # exon
-
-  # position inside the exon, counted from its 5' end (left on +, right on -)
-  on_minus    <- as.character(BiocGenerics::strand(ex))[s] == "-"
-  pos_in_exon <- ifelse(on_minus,
-                        BiocGenerics::end(ex)[s] - sites$pos[q] + 1L,
-                        sites$pos[q] - BiocGenerics::start(ex)[s] + 1L)
+  # 3. position of every site on the transcripts (strand-aware)
+  hit <- genome_to_tx(sites$chr, sites$pos, sites$strand, exons)
+  q   <- hit$row                       # row of `sites`
 
   out <- sites[q, , drop = FALSE]
-  out$transcript_id <- names(ex)[s]
-  out$tx_pos        <- tx_offset[s] + pos_in_exon
-
+  out$transcript_id <- hit$transcript_id
+  out$tx_pos        <- hit$tx_pos
 
   # 4. region, position in the CDS and frame
   i <- match(out$transcript_id, tx_info$transcript_id)
   out$cds_pos <- out$tx_pos - tx_info$utr5_len[i]       # 1 = first nucleotide of the start codon
-  out$region  <- ifelse(out$cds_pos < 1, "5UTR",
-                        ifelse(out$cds_pos <= tx_info$cds_len[i], "CDS", "3UTR"))
+  out$region  <- region_names[region_of(out$cds_pos, tx_info$cds_len[i])]
   out$frame   <- ifelse(out$region == "CDS", (out$cds_pos - 1) %% 3, NA_integer_)
 
   front <- c("site_id", "transcript_id", "tx_pos")
