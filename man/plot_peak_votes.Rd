@@ -11,7 +11,8 @@ plot_peak_votes(votes, ncol = 2, tick_step = NULL)
 
 \item{ncol}{Number of panel columns (default 2)}
 
-\item{tick_step}{Distance between the labelled ticks of the x axis (nt, default 2)}
+\item{tick_step}{Distance between the labelled ticks of the x axis (nt). NULL (default) =
+chosen automatically, only whole positions}
 }
 \value{
 A ggplot object, which can be extended with + ggplot2::...
@@ -22,7 +23,7 @@ the highest upstream peak (the offset) on the x axis and the number of samples t
 for it on the y axis. The number is written on the bar. The panel title gives the winning
 offset (of every group, if \code{offset_by} was used), so you can see directly whether the groups
 agree. Without groups, the winning position is orange and the others are grey. With the
-groups of \code{offset_by}, every group has its own colour and the winning bar of each group has
-a black outline. A grid line marks every nucleotide; the bars of different groups at the
+groups of \code{offset_by}, every group has its own colour; the winning bar of each group has the
+full colour and the other bars are pale. A grid line marks every nucleotide; the bars of different groups at the
 same position stand next to each other on the same line.
 }

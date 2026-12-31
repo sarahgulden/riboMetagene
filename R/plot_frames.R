@@ -40,7 +40,8 @@ plot_frames <- function(frames, type = c("boxplot", "heatmap", "bar"),
       ggplot2::geom_boxplot(outlier.size = 0.8) +
       ggplot2::geom_hline(yintercept = 1/3, linetype = "dashed") +
       ggplot2::labs(x = "Read length (nt)", y = "Fraction of P-sites in the CDS", fill = "Frame") +
-      ggplot2::theme_classic(base_size = 12)
+      ggplot2::scale_fill_manual(values = c("0" = "#D55E00", "1" = "#56B4E9", "2" = "#009E73")) +
+      ggplot2::theme_bw(base_size = 12)
     return(p)
   }
 
@@ -62,8 +63,9 @@ plot_frames <- function(frames, type = c("boxplot", "heatmap", "bar"),
       ggplot2::scale_fill_gradient2(midpoint = 1/3, low = low_colour, mid = "white",
                                     high = high_colour, name = "Frame 0") +
       ggplot2::labs(x = "Read length (nt)", y = NULL) +
-      ggplot2::theme_classic(base_size = 12) +
-      ggplot2::theme(axis.text.y = ggplot2::element_text(size = 8))
+      ggplot2::theme_bw(base_size = 12) +
+      ggplot2::theme(axis.text.y = ggplot2::element_text(size = 8),
+                     panel.grid = ggplot2::element_blank())
     return(p)
   }
 
@@ -85,5 +87,5 @@ plot_frames <- function(frames, type = c("boxplot", "heatmap", "bar"),
     ggplot2::geom_col(position = "dodge") +
     ggplot2::geom_hline(yintercept = 1/3, linetype = "dashed") +
     ggplot2::labs(x = "Frame", y = "Fraction of P-sites in the CDS", fill = color_by) +
-    ggplot2::theme_classic(base_size = 12)
+    ggplot2::theme_bw(base_size = 12)
 }

@@ -48,6 +48,7 @@ plot_region_share <- function(rc, rc_rna = NULL, samples = NULL, group_by = "sam
   agg <- stats::aggregate(n ~ group + assay + region, data = d, FUN = sum)
   agg$share  <- 100 * agg$n / stats::ave(agg$n, agg$group, agg$assay, FUN = sum)
   agg$region <- factor(agg$region, levels = regions)
+  agg$assay  <- factor(agg$assay, levels = c("Ribo", "RNA"))      # Ribo-seq first
 
   colours <- c("5UTR" = "orchid3", "CDS" = "lightblue", "3UTR" = "#009E73")
   p <- ggplot2::ggplot(agg, ggplot2::aes(x = .data$group, y = .data$share, fill = .data$region)) +

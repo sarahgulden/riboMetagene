@@ -56,6 +56,5 @@ For every sample, the read lengths are averaged (each read length counts equally
 samples of each group are averaged. A group is made of the samples that have the same values
 in \code{color_by} and \code{facet_by}; all other columns are ignored, so samples that differ only in a
 column that is not named there are averaged together. With verbose = TRUE the number of
-samples per group is printed. Position 0 is the first nucleotide of the codon; grid lines
-mark every codon (3 nt).
+samples per group is printed. Position 0 is the first nucleotide of the codon.
 }

@@ -10,7 +10,7 @@
 #'   for all samples; the log2 TE is missing (not drawn) in samples where one of the two
 #'   libraries has too few counts.
 #'
-#' * `type = "scatter"`: one panel per sample (or group) with the RNA-seq cpm on the x axis
+#' * `type = "scatter"`: one panel per sample (or group, see `facet_by`) with the RNA-seq cpm on the x axis
 #'   and the Ribo-seq cpm on the y axis (both log scale), one dot per transcript. Dots on the
 #'   dashed diagonal have a TE of 1; dots above it have a higher TE, dots below a lower TE.
 #'   The solid line is the median TE of the panel, the dotted lines are `fold`-fold higher and
@@ -20,9 +20,9 @@
 #'   has a TE.
 #'
 #' @param te The table from translation_efficiency(), optionally with the additional column gene_name.
-#' @param group_by Column(s) of te that define one position on the x axis (box) or one panel
-#'   (scatter), e.g. "label" (one position per sample), "tissue" or c("tissue", "months").
-#'   Samples with the same values share a position. Default "sample_name"
+#' @param group_by Column(s) of te that define one position on the x axis (box only), e.g.
+#'   "label" (one position per sample), "tissue" or c("tissue", "months"). Samples with the
+#'   same values share a position. Default "sample_name"
 #' @param color_by Optional column of te for the color, for example "tissue" (box only). Numbers
 #'   are treated as groups, not as a scale
 #' @param shape_by Optional column of te for the shape of the points in the gene view
@@ -34,17 +34,30 @@
 #' @param type "box" (default) or "scatter"
 #' @param fold Scatter plot: fold change relative to the median TE that counts as higher or
 #'   lower (default 2)
+#' @param facet_by Scatter plot: column(s) of te that define one panel, e.g. "tissue" or
+#'   c("tissue", "months"). Samples with the same values share a panel. NULL (default) = one
+#'   panel per sample. Ignored (with a warning) in the box views
 #' @return A ggplot object, which can be extended with + ggplot2::...
 #' @export
 plot_te <- function(te, group_by = "sample_name", color_by = NULL, shape_by = NULL,
-                    transcript = NULL, type = c("box", "scatter"), fold = 2) {
+                    transcript = NULL, type = c("box", "scatter"), fold = 2,
+                    facet_by = NULL) {
 
   type <- match.arg(type)
   if (!is.null(shape_by) && (type == "scatter" || is.null(transcript))) {
     warning("'shape_by' is only used in the gene view (type = \"box\" with 'transcript').",
             call. = FALSE)
   }
-  if (type == "scatter") return(plot_te_scatter(te, group_by, fold, transcript))
+  if (type == "scatter") {
+    if (!missing(group_by)) {
+      stop("The scatter plot has no groups on the x axis. Use 'facet_by' for its panels, ",
+           "for example facet_by = \"tissue\".", call. = FALSE)
+    }
+    return(plot_te_scatter(te, if (is.null(facet_by)) "sample_name" else facet_by, fold, transcript))
+  }
+  if (!is.null(facet_by)) {
+    warning("'facet_by' is only used in the scatter plot (type = \"scatter\").", call. = FALSE)
+  }
   if (!is.null(transcript)) return(plot_te_transcript(te, transcript, group_by, color_by, shape_by))
 
   check_columns(te, "log2_te", "te", "translation_efficiency", own = c(group_by, color_by))
@@ -82,10 +95,10 @@ tx_names <- function(te, ids) {
 
 
 # Scatter plot: Ribo-seq cpm against RNA-seq cpm, one panel per sample or group
-plot_te_scatter <- function(te, group_by, fold, transcript) {
+plot_te_scatter <- function(te, facet_by, fold, transcript) {
 
   check_columns(te, c("transcript_id", "ribo_cpm", "rna_cpm", "log2_te"), "te",
-                "translation_efficiency", own = group_by)
+                "translation_efficiency", own = facet_by)
   if (!is.numeric(fold) || length(fold) != 1 || is.na(fold) || fold <= 1) {
     stop("'fold' has to be one number above 1, for example 2", call. = FALSE)
   }
@@ -93,7 +106,7 @@ plot_te_scatter <- function(te, group_by, fold, transcript) {
   # only transcripts that have a TE (enough counts in both libraries)
   d <- te[!is.na(te$log2_te), ]
   if (nrow(d) == 0) stop("No transcript has a TE.", call. = FALSE)
-  d$panel <- group_factor(d, group_by)
+  d$panel <- group_factor(d, facet_by)
 
   # one dot per transcript and panel: with several samples in a panel, average the cpm
   key <- paste(d$panel, d$transcript_id, sep = "|")

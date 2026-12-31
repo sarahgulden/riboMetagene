@@ -5,8 +5,7 @@
 #' samples of each group are averaged. A group is made of the samples that have the same values
 #' in `color_by` and `facet_by`; all other columns are ignored, so samples that differ only in a
 #' column that is not named there are averaged together. With verbose = TRUE the number of
-#' samples per group is printed. Position 0 is the first nucleotide of the codon; grid lines
-#' mark every codon (3 nt).
+#' samples per group is printed. Position 0 is the first nucleotide of the codon.
 #'
 #' @param corrected Data frame from apply_psite_correction() (res$corrected of the pipeline).
 #'   Needs the experiment columns used in color_by and facet_by.
@@ -132,7 +131,7 @@ plot_metagene <- function(corrected, features = NULL, readlengths = NULL,
                                                      .cols = ggplot2::label_value)) +
     ggplot2::labs(x = xlab,
                   y = if (value == "raw_count") "P-site reads (summed over read lengths)" else "Mean normalized signal", colour = color_by) +
-    ggplot2::theme_classic(base_size = 12)
+    ggplot2::theme_bw(base_size = 12)
 
   if (is.null(color_by)) {
     p <- p + ggplot2::scale_colour_manual(values = "grey30", guide = "none")

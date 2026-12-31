@@ -25,6 +25,7 @@ plot_density <- function(dens, group_by = "sample_name", regions = c("5UTR", "3U
   if (nrow(d) == 0) stop("No rows for the regions: ", paste(regions, collapse = ", "), call. = FALSE)
   d$group  <- group_factor(d, group_by)
   d$region <- factor(d$region, levels = regions)
+  d$assay  <- factor(d$assay, levels = c("Ribo", "RNA"))      # Ribo-seq first
 
   # Ribo-seq AND RNA-seq in the table? Only then the colour needs a legend
   both <- length(unique(d$assay)) > 1

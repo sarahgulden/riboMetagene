@@ -45,7 +45,7 @@ plot_readlength_line <- function(qc, color_by = "sample_name", highlight = NULL,
     ggplot2::scale_x_continuous(breaks = seq(rl[1], rl[2], by = 2)) +
     ggplot2::scale_colour_viridis_d(end = 0.9) +
     ggplot2::labs(x = "Read length (nt)", y = "% of reads", colour = color_by) +
-    ggplot2::theme_classic(base_size = 12)
+    ggplot2::theme_bw(base_size = 12)
 
   if (!is.null(highlight)) {
     p <- p + ggplot2::geom_vline(xintercept = range(highlight), linetype = "dashed",
@@ -91,8 +91,9 @@ plot_readlength_heatmap <- function(qc, label_by = "sample_name", order_by = NUL
     ggplot2::scale_fill_gradient(low = "#F0F9F9", high = high_colour, name = "% of reads") +
     ggplot2::scale_x_continuous(breaks = seq(rl[1], rl[2], by = 2)) +
     ggplot2::labs(x = "Read length (nt)", y = NULL) +
-    ggplot2::theme_classic(base_size = 12) +
-    ggplot2::theme(axis.text.y = ggplot2::element_text(size = 8))
+    ggplot2::theme_bw(base_size = 12) +
+    ggplot2::theme(axis.text.y = ggplot2::element_text(size = 8),
+                   panel.grid = ggplot2::element_blank())
 
   if (!is.null(highlight)) {
     p <- p + ggplot2::geom_vline(xintercept = range(highlight), linetype = "dashed",

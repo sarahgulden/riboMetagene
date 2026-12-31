@@ -26,7 +26,7 @@ test_that("a typo in a grouping column gives a clear message in the plots", {
   expect_error(plot_density(dens, group_by = "tisue"), msg)
   expect_error(plot_region_share(rc, group_by = "tisue"), msg)
   expect_error(plot_te(te, group_by = "tisue"), msg)
-  expect_error(plot_te(te, group_by = "tisue", type = "scatter"), msg)
+  expect_error(plot_te(te, facet_by = "tisue", type = "scatter"), msg)
   expect_error(plot_te(te, group_by = "tisue", transcript = "t1"), msg)
 })
 

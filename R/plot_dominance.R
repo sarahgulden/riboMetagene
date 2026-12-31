@@ -22,6 +22,7 @@ plot_dominance <- function(dom, group_by = "sample_name", shape_by = NULL) {
   # x position and shape are groups, also if the columns hold numbers (months, replicate)
   dom$group <- group_factor(dom, group_by)
   has_assay <- "assay" %in% colnames(dom)
+  if (has_assay) dom$assay <- factor(dom$assay, levels = c("Ribo", "RNA"))      # Ribo-seq first
   both      <- has_assay && length(unique(dom$assay)) > 1
   if (!is.null(shape_by)) {
     dom$shape_var <- factor(dom[[shape_by]])

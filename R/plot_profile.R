@@ -11,6 +11,7 @@
 plot_profile <- function(prof) {
 
   check_columns(prof, c("group", "assay", "region", "position", "value"), "prof", "region_profile")
+  prof$assay <- factor(prof$assay, levels = c("Ribo", "RNA"))      # Ribo-seq first
   if ("frame" %in% colnames(prof)) plot_profile_transcript(prof) else plot_profile_metagene(prof)
 }
 

@@ -11,15 +11,16 @@ plot_te(
   shape_by = NULL,
   transcript = NULL,
   type = c("box", "scatter"),
-  fold = 2
+  fold = 2,
+  facet_by = NULL
 )
 }
 \arguments{
 \item{te}{The table from translation_efficiency(), optionally with the additional column gene_name.}
 
-\item{group_by}{Column(s) of te that define one position on the x axis (box) or one panel
-(scatter), e.g. "label" (one position per sample), "tissue" or c("tissue", "months").
-Samples with the same values share a position. Default "sample_name"}
+\item{group_by}{Column(s) of te that define one position on the x axis (box only), e.g.
+"label" (one position per sample), "tissue" or c("tissue", "months"). Samples with the
+same values share a position. Default "sample_name"}
 
 \item{color_by}{Optional column of te for the color, for example "tissue" (box only). Numbers
 are treated as groups, not as a scale}
@@ -36,6 +37,10 @@ that has a name in a column \code{gene_name} of 'te' (the name is used as the la
 
 \item{fold}{Scatter plot: fold change relative to the median TE that counts as higher or
 lower (default 2)}
+
+\item{facet_by}{Scatter plot: column(s) of te that define one panel, e.g. "tissue" or
+c("tissue", "months"). Samples with the same values share a panel. NULL (default) = one
+panel per sample. Ignored (with a warning) in the box views}
 }
 \value{
 A ggplot object, which can be extended with + ggplot2::...
@@ -51,7 +56,7 @@ log2 TE of all transcripts that have a TE. The dashed line is a TE of 1 (log2 TE
 Ribo-seq cpm, the RNA-seq cpm and the log2 TE are shown per sample. The cpm are shown
 for all samples; the log2 TE is missing (not drawn) in samples where one of the two
 libraries has too few counts.
-\item \code{type = "scatter"}: one panel per sample (or group) with the RNA-seq cpm on the x axis
+\item \code{type = "scatter"}: one panel per sample (or group, see \code{facet_by}) with the RNA-seq cpm on the x axis
 and the Ribo-seq cpm on the y axis (both log scale), one dot per transcript. Dots on the
 dashed diagonal have a TE of 1; dots above it have a higher TE, dots below a lower TE.
 The solid line is the median TE of the panel, the dotted lines are \code{fold}-fold higher and

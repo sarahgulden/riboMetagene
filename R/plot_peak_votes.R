@@ -5,13 +5,14 @@
 #' for it on the y axis. The number is written on the bar. The panel title gives the winning
 #' offset (of every group, if `offset_by` was used), so you can see directly whether the groups
 #' agree. Without groups, the winning position is orange and the others are grey. With the
-#' groups of `offset_by`, every group has its own colour and the winning bar of each group has
-#' a black outline. A grid line marks every nucleotide; the bars of different groups at the
+#' groups of `offset_by`, every group has its own colour; the winning bar of each group has the
+#' full colour and the other bars are pale. A grid line marks every nucleotide; the bars of different groups at the
 #' same position stand next to each other on the same line.
 #'
 #' @param votes The table from peak_vote_table()
 #' @param ncol Number of panel columns (default 2)
-#' @param tick_step Distance between the labelled ticks of the x axis (nt, default 2)
+#' @param tick_step Distance between the labelled ticks of the x axis (nt). NULL (default) =
+#'   chosen automatically, only whole positions
 #' @return A ggplot object, which can be extended with + ggplot2::...
 #' @export
 plot_peak_votes <- function(votes, ncol = 2, tick_step = NULL) {
@@ -45,22 +46,22 @@ plot_peak_votes <- function(votes, ncol = 2, tick_step = NULL) {
       ggplot2::geom_text(ggplot2::aes(label = .data$n_samples), vjust = -0.4, size = 3, colour = "grey20") +
       ggplot2::scale_fill_manual(values = c(winner = "#E8801A", other = "grey70"), name = NULL)
   } else {
-    # several groups: one colour per group, the winner of each group outlined in black
-    d$outline <- ifelse(d$winner, "winner", NA)
+    # several groups: one colour per group, the winner of each group in full colour, the others pale
+    d$status <- factor(ifelse(d$winner, "winner", "other"), levels = c("winner", "other"))
     dodge <- ggplot2::position_dodge(width = 0.9)
     p <- ggplot2::ggplot(d, ggplot2::aes(x = .data$position, y = .data$n_samples,
                                          fill = .data$group, group = .data$group)) +
-      ggplot2::geom_col(ggplot2::aes(colour = .data$outline), width = 0.9, linewidth = 0.8,
-                        position = dodge) +
+      ggplot2::geom_col(ggplot2::aes(alpha = .data$status), width = 0.9, position = dodge) +
       ggplot2::geom_text(ggplot2::aes(label = .data$n_samples), vjust = -0.4, size = 3,
                          colour = "grey20", position = dodge) +
-      ggplot2::scale_colour_manual(values = c(winner = "black"), na.value = NA, name = NULL,
-                                   breaks = "winner") +
+      ggplot2::scale_alpha_manual(values = c(winner = 1, other = 0.35), name = NULL) +
       ggplot2::labs(fill = paste(group_cols, collapse = "_"))
   }
 
   x_scale <- if (is.null(tick_step)) {
-    ggplot2::scale_x_continuous()                       # ggplot chooses the ticks
+    ggplot2::scale_x_continuous(                        # ticks chosen by R, whole positions only
+      breaks       = function(x) { b <- pretty(x); b[b == round(b)] },
+      minor_breaks = function(x) seq(ceiling(x[1]), floor(x[2]), by = 1))
   } else {
     ggplot2::scale_x_continuous(
       breaks       = function(x) seq(ceiling(x[1] / tick_step) * tick_step, floor(x[2]), by = tick_step),
