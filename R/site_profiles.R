@@ -20,9 +20,9 @@
 #' @param feature Name in the column `feature` (the panel). Default "site"
 #' @param upstream,downstream,min_nonzero,align,pool_by See build_signal_df_sites()
 #' @param cds_margin Sites, and the controls, have to be more than this many nt away from both ends
-#'   of the CDS (default 25)
+#'   of the CDS (default 45)
 #' @param one_per_transcript If TRUE, keep one random site per transcript (see one_site_per_transcript())
-#' @param per_site Number of controls per site (see make_control_sites())
+#' @param per_site Number of controls per site, default 20 (see make_control_sites())
 #' @param trim_edges Passed to apply_psite_correction()
 #' @param seed Seed for the random choices (sites per transcript, controls)
 #' @param verbose Print the summary tables of the profiles

@@ -24,7 +24,6 @@ check_plot_packages <- function(pkgs) {
 #' @export
 plot_readlength_line <- function(qc, color_by = "sample_name", highlight = NULL,
                                  length_range = NULL) {
-  check_plot_packages("ggplot2")
   check_columns(qc, c("sample_name", "readlength", "pct"), "qc", "readlength_distribution",
                 own = color_by)
 
@@ -70,7 +69,6 @@ plot_readlength_line <- function(qc, color_by = "sample_name", highlight = NULL,
 plot_readlength_heatmap <- function(qc, label_by = "sample_name", order_by = NULL,
                                     highlight = NULL, length_range = NULL,
                                     high_colour = "#17848E") {
-  check_plot_packages("ggplot2")
   check_columns(qc, c("sample_name", "readlength", "pct"), "qc", "readlength_distribution",
                 own = c(label_by, order_by))
 
@@ -114,7 +112,7 @@ plot_readlength_heatmap <- function(qc, label_by = "sample_name", order_by = NUL
 plot_readlength_qc <- function(qc, color_by = "sample_name", label_by = "sample_name",
                                order_by = NULL, highlight = NULL, length_range = NULL,
                                title = "Read length distribution", subtitle = NULL) {
-  check_plot_packages(c("ggplot2", "patchwork"))
+  check_plot_packages("patchwork")
 
   if (is.null(order_by) && color_by != "sample_name") order_by <- color_by
 

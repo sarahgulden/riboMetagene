@@ -47,8 +47,8 @@ the column \code{region} in \code{sites_tx}, which map_sites_to_transcripts() al
 NULL = use all sites, whatever their region (also for a table without a \code{region} column)}
 
 \item{cds_margin}{Sites in the CDS are only used if they are more than this many nt away
-from both ends of the CDS (default 25 = the default window, so the window stays inside the
-CDS). Use the same value as \code{margin} in make_control_sites(). 0 or NULL = no limit. Only
+from both ends of the CDS (default 45 = the default \code{upstream}, so the window stays inside
+the CDS). Use the same value as \code{margin} in make_control_sites(). 0 or NULL = no limit. Only
 sites with a \code{cds_pos} are checked}
 
 \item{align}{Where position 0 is. "site" (default): the site itself, window of

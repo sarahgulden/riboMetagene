@@ -51,11 +51,11 @@ read lengths in \code{readlengths} are used}
 \item{upstream, downstream, min_nonzero, align, pool_by}{See build_signal_df_sites()}
 
 \item{cds_margin}{Sites, and the controls, have to be more than this many nt away from both ends
-of the CDS (default 25)}
+of the CDS (default 45)}
 
 \item{one_per_transcript}{If TRUE, keep one random site per transcript (see one_site_per_transcript())}
 
-\item{per_site}{Number of controls per site (see make_control_sites())}
+\item{per_site}{Number of controls per site, default 20 (see make_control_sites())}
 
 \item{trim_edges}{Passed to apply_psite_correction()}
 

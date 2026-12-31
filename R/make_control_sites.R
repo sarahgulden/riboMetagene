@@ -9,14 +9,14 @@
 #' @param sites_tx Data frame from map_sites_to_transcripts() with tx_info (needs site_id,
 #'   transcript_id, tx_pos, cds_pos and region)
 #' @param annot The list from prepare_annotation() (uses its element tx_info)
-#' @param per_site Number of controls per site (fewer if there are not enough positions)
+#' @param per_site Number of controls per site, default 20 (fewer if there are not enough positions)
 #' @param min_shift,max_shift Distance of the controls from the site in nt
 #' @param margin Controls must be more than this many nt away from both ends of the CDS
 #' @param seed Seed of the random choice
 #' @return A data frame with site_id (the site's id plus _c1, _c2, ...), site_of (the real
 #'   site), transcript_id, tx_pos, cds_pos, region and frame
 #' @export
-make_control_sites <- function(sites_tx, annot, per_site = 10, min_shift = 30,
+make_control_sites <- function(sites_tx, annot, per_site = 20, min_shift = 30,
                                max_shift = 300, margin = 45, seed = 1) {
 
   check_annot(annot, "tx_info")

@@ -1,7 +1,7 @@
 #' Ribosome density along transcripts: metagene or single transcripts
 #'
 #' view = "metagene": the 5' UTR, the CDS and the 3' UTR of every transcript are cut into a fixed
-#' number of bins (default 10, 50 and 10), so all transcripts end up on one axis. In every
+#' number of bins (default 10, 50 and 30), so all transcripts end up on one axis. In every
 #' transcript, the density of a bin is divided by the mean CDS density of that transcript (so the
 #' CDS is about 1 and every transcript has the same weight), then the transcripts are averaged.
 #' Only transcripts with at least 'min_cds_counts' CDS counts are used, and a region is only used

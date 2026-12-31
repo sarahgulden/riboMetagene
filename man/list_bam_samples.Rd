@@ -9,7 +9,7 @@ list_bam_samples(base_dir, pattern = "\\\\.bam$")
 \arguments{
 \item{base_dir}{Path to the folder containing BAM files}
 
-\item{pattern}{File pattern to match (default: ".bam$")}
+\item{pattern}{File pattern to match (default: \code{"\\\\.bam$"}, files that end in .bam)}
 }
 \value{
 A data.frame with columns: filepath, filename, sample_name

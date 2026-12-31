@@ -18,7 +18,6 @@ plot_frames <- function(frames, type = c("boxplot", "heatmap", "bar"),
                              readlengths = NULL, color_by = "sample_name",
                              label_by = "sample_name", order_by = NULL,
                              low_colour = "#B2182B", high_colour = "#2166AC") {
-  check_plot_packages("ggplot2")
   type <- match.arg(type)
   check_columns(frames, c("sample_name", "readlength", "frame", "n", "fraction"), "frames",
                 "psite_frames", own = c(color_by, label_by, order_by))

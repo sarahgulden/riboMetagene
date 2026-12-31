@@ -12,7 +12,8 @@ extract_5prime(samples, unique_only = FALSE, out_dir = NULL)
 \item{unique_only}{Passed on to bam_to_5prime_counts()}
 
 \item{out_dir}{Optional folder. If given, every table is saved there as <sample_name>.rds,
-and samples that already have a file are loaded instead of re-reading the BAM}
+and samples that already have a file are loaded instead of re-reading the BAM. The function
+stops if a saved table was made with another setting of unique_only}
 }
 \value{
 A named list with one count table per sample (named by sample_name)

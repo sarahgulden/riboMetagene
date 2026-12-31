@@ -20,8 +20,8 @@
 #'   the column `region` in `sites_tx`, which map_sites_to_transcripts() always adds.
 #'   NULL = use all sites, whatever their region (also for a table without a `region` column)
 #' @param cds_margin Sites in the CDS are only used if they are more than this many nt away
-#'   from both ends of the CDS (default 25 = the default window, so the window stays inside the
-#'   CDS). Use the same value as `margin` in make_control_sites(). 0 or NULL = no limit. Only
+#'   from both ends of the CDS (default 45 = the default `upstream`, so the window stays inside
+#'   the CDS). Use the same value as `margin` in make_control_sites(). 0 or NULL = no limit. Only
 #'   sites with a `cds_pos` are checked
 #' @param align Where position 0 is. "site" (default): the site itself, window of
 #'   upstream + 1 + downstream nt. "codon": the first nucleotide of the codon that contains the

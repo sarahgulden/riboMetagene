@@ -15,16 +15,19 @@ Imports:
     GenomicAlignments,
     GenomicFeatures,
     GenomicRanges,
+    ggplot2,
     IRanges,
+    parallel,
     rlang,
     Rsamtools,
     S4Vectors,
-    stats
+    stats,
+    tools,
+    utils
 Config/roxygen2/version: 8.1.2
 URL: https://github.com/sarahgulden/riboMetagene
 BugReports: https://github.com/sarahgulden/riboMetagene/issues
 Suggests: 
-    ggplot2,
     patchwork,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3

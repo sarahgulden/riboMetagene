@@ -7,7 +7,7 @@
 make_control_sites(
   sites_tx,
   annot,
-  per_site = 10,
+  per_site = 20,
   min_shift = 30,
   max_shift = 300,
   margin = 45,
@@ -20,7 +20,7 @@ transcript_id, tx_pos, cds_pos and region)}
 
 \item{annot}{The list from prepare_annotation() (uses its element tx_info)}
 
-\item{per_site}{Number of controls per site (fewer if there are not enough positions)}
+\item{per_site}{Number of controls per site, default 20 (fewer if there are not enough positions)}
 
 \item{min_shift, max_shift}{Distance of the controls from the site in nt}
 

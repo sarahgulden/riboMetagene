@@ -6,7 +6,7 @@
 #' the sample_name.
 #'
 #' @param base_dir Path to the folder containing BAM files
-#' @param pattern File pattern to match (default: ".bam$")
+#' @param pattern File pattern to match (default: `"\\.bam$"`, files that end in .bam)
 #' @return A data.frame with columns: filepath, filename, sample_name
 #' @export
 list_bam_samples <- function(base_dir, pattern = "\\.bam$") {
